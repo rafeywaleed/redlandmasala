@@ -24,8 +24,15 @@ Images: 6 recipe photos, 6 spice photos and a red-earth watercolour were generat
 - Kohir map link is a search link; Google Maps access was declined in the browser.
 - Only Flipkart listings were found.
 
+## Since the interim report
+- New phone-first home hero with ginger garlic paste first (its still life is AI generated in Google Flow); slideshow advances by itself, with pause.
+- Mobile menu rebuilt: language switch, search, category tiles, page links, WhatsApp, call and email.
+- Three hero versions are kept at /prototypes/ for the owner to choose. Delete public/prototypes before going live.
+- Published privately to github.com/rafeywaleed/redlandmasala, branch redesign.
+- English copy edit of the main pages. Home on a simulated phone is still below the speed budget (performance about 51 to 64, LCP about 4.7 s); accessibility 100.
+
 ## Run
-`npm i`, `npm run dev`, `npm run build`, then upload `dist/` to the host. Nothing has been pushed or deployed.
+`npm i`, `npm run dev`, `npm run build`, then upload `dist/` to the host. Nothing has been deployed.
 
 ## Needs the owner
 See OPEN-QUESTIONS.md.
