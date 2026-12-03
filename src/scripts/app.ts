@@ -88,7 +88,7 @@ function scrollMotion() {
     // brush stroke reveal
     $('[data-brush]').forEach((el) => gsap.fromTo(el, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.9, ease: 'power3.inOut', clearProps: 'clipPath', scrollTrigger: { trigger: el, start: 'top 88%', once: true } }));
     // words ink in
-    $('[data-ink]').forEach((el) => SplitText.create(el, { type: 'words', onSplit: (s) => gsap.fromTo(s.words, { opacity: 0.22 }, { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 48%', scrub: true } }) }));
+    $('[data-ink]').forEach((el) => SplitText.create(el, { type: 'words', onSplit: (s) => gsap.fromTo(s.words, { opacity: 0.52 }, { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 48%', scrub: true } }) }));
     $('[data-drift]').forEach((el) => gsap.to(el, { yPercent: -8, ease: 'none', scrollTrigger: { trigger: el.closest('section') ?? el, start: 'top top', end: 'bottom top', scrub: true } }));
     $('[data-rise]').forEach((g) => gsap.from(g.children, { yPercent: 40, opacity: 0, duration: 0.7, ease: 'back.out(1.4)', stagger: 0.07, scrollTrigger: { trigger: g, start: 'top 82%', once: true } }));
   });

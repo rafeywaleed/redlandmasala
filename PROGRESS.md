@@ -68,7 +68,7 @@ Resume rule: start at the first unchecked box. Tick a box only when its work is 
 - [x] G5 Screenshot matrix reviewed and fixed (design-taste-frontend, high-end-visual-design)
 - [x] G6 Motion: find-animation-opportunities → improve-animations → review-animations standards
 - [ ] G7 jury ≥ 8 in every category (two runs)
-- [ ] G8 Lighthouse budgets met on the 5 templates; copy-editing pass
+- [ ] G8 Lighthouse budgets met on the 5 templates; copy-editing pass (home on simulated phone still about 55-64, LCP 4.7 s, accessibility 100)
 - [ ] G9 Retry anything logged as blocked (Flow, stores, Maps); final polish
 
 ## H. Finish
