@@ -1,0 +1,54 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../../../layouts/Base.astro';
+import PageHead from '../../../components/PageHead.astro';
+import CardGrid from '../../../components/CardGrid.astro';
+import RecipeCard from '../../../components/RecipeCard.astro';
+import { t, href, pick, type Lang } from '../../../i18n';
+import { recipes, type Recipe } from '../../../data/recipes';
+import { bySlug } from '../../../data/products';
+import { photo } from '../../../lib/images';
+import { breadcrumbs, abs } from '../../../lib/schema';
+
+export const getStaticPaths = () => (['en', 'te'] as const).flatMap((l) => recipes.map((r) => ({ params: { lang: l === 'te' ? 'te' : undefined, slug: r.slug }, props: { lang: l, r } })));
+const { lang, r } = Astro.props as { lang: Lang; r: Recipe };
+const s = t(lang);
+const L = <T,>(en: T, te: T) => pick(lang, en, te);
+const path = `/kitchen/${r.slug}/`;
+const title = L(r.title, r.titleTe);
+const img = photo(`dish-${r.image}`);
+const used = r.products.map(bySlug);
+const ing = L(r.ingredients, r.ingredientsTe), steps = L(r.steps, r.stepsTe);
+const ld = { '@type': 'Recipe', name: title, description: L(r.intro, r.introTe), author: { '@id': abs('/#org') }, totalTime: `PT${r.minutes}M`, recipeYield: String(r.serves), recipeCuisine: 'Indian', recipeIngredient: ing, recipeInstructions: steps.map((x) => ({ '@type': 'HowToStep', text: x })), image: img ? abs(img.src) : abs('/og.jpg') };
+---
+<Base lang={lang} path={path} title={`${title} | RedLand`.slice(0, 65)} description={L(r.intro, r.introTe).slice(0, 155)}
+  schema={[breadcrumbs([[s.home, href(lang, '/')], [s.kitchen, href(lang, '/kitchen/')], [title, href(lang, path)]]), ld]}>
+  <PageHead lang={lang} crumbs={[[s.kitchen, '/kitchen/'], [title, path]]} title={title} intro={L(r.intro, r.introTe)} pigment={used[0].pigment}>
+    <p class="meta">{r.minutes} {L('minutes', 'నిమిషాలు')}, {L(`serves ${r.serves}`, `${r.serves} మందికి`)}</p>
+  </PageHead>
+  {img && <div class="wrap"><div class="shot" data-brush><Picture src={img} alt={title} formats={['avif']} widths={[600, 1200, 1580]} sizes="100vw" loading="eager" fetchpriority="high" /></div></div>}
+  <section class="section">
+    <div class="wrap grid12">
+      <div class="ing"><h2>{L('Ingredients', 'కావలసినవి')}</h2><ul>{ing.map((x) => <li>{x}</li>)}</ul></div>
+      <div class="how"><h2>{L('Method', 'తయారీ విధానం')}</h2><ol>{steps.map((x) => <li data-reveal><p>{x}</p></li>)}</ol><p class="muted">{L(r.note, r.noteTe)}</p></div>
+    </div>
+  </section>
+  <section class="wrap"><h2 class="h">{L('Masalas used', 'వాడిన మసాలాలు')}</h2><CardGrid items={used} lang={lang} /></section>
+  <section class="section wrap"><h2 class="h">{L('More recipes', 'మరిన్ని వంటకాలు')}</h2><div class="more">{recipes.filter((x) => x.slug !== r.slug).slice(0, 3).map((x) => <RecipeCard recipe={x} lang={lang} level="h3" />)}</div></section>
+</Base>
+<style>
+  .meta { font-weight: 500; }
+  .shot { aspect-ratio: 16 / 8; overflow: hidden; border-radius: var(--radius); }
+  @media (max-width: 639px) { .shot { aspect-ratio: 4 / 3; } }
+  .shot :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .ing, .how { align-content: start; display: grid; gap: var(--s5); }
+  .ing ul { list-style: none; padding: 0; border-top: 1px solid var(--ink); }
+  .ing li { padding-block: var(--s3); border-bottom: 1px solid var(--rule); }
+  .how ol { list-style: none; padding: 0; counter-reset: s; display: grid; }
+  .how li { counter-increment: s; display: grid; grid-template-columns: 3rem minmax(0,1fr); gap: var(--s3); padding-block: var(--s5); border-bottom: 1px solid var(--rule); }
+  .how li::before { content: counter(s); font-family: var(--font-display); font-size: var(--fs-h2); line-height: 1; color: var(--laterite); font-variant-numeric: lining-nums; }
+  @media (min-width: 1024px) { .ing { grid-column: 1 / 5; position: sticky; top: calc(var(--header) + var(--s5)); align-self: start; } .how { grid-column: 6 / -1; } }
+  .h { margin-bottom: var(--s7); }
+  .more { display: grid; gap: var(--s7) var(--s5); }
+  @media (min-width: 800px) { .more { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+</style>

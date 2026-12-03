@@ -1,0 +1,21 @@
+---
+import Breadcrumbs from './Breadcrumbs.astro';
+import type { Lang } from '../i18n';
+interface Props { lang: Lang; title: string; intro?: string; crumbs: [string, string][]; pigment?: string; bloom?: number }
+const { lang, title, intro, crumbs, pigment = '#E3A21A', bloom = 2 } = Astro.props;
+---
+<header class="page-head">
+  <span class="wash hw" aria-hidden="true" style={`--pg:${pigment};--o:.34;--mask:url(/art/bloom-${bloom}.webp)`}></span>
+  <div class="wrap">
+    <Breadcrumbs lang={lang} items={crumbs} />
+    <h1 data-split>{title}</h1>
+    {intro && <p class="lead muted" data-reveal>{intro}</p>}
+    <slot />
+  </div>
+</header>
+<style>
+  .wrap { position: relative; }
+  h1 { max-width: 18ch; margin-top: var(--s5); }
+  .hw { width: min(680px, 120vw); aspect-ratio: 1; right: -18%; top: -14%; }
+  @media (max-width: 899px) { .hw { opacity: .16; } }
+</style>

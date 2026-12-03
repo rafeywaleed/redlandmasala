@@ -1,0 +1,18 @@
+---
+import { t, href, type Lang } from '../i18n';
+interface Props { lang: Lang; items: [string, string][] }
+const { lang, items } = Astro.props;
+const all: [string, string][] = [[t(lang).home, '/'], ...items];
+---
+<nav aria-label="Breadcrumb">
+  <ol class="crumbs small">
+    {all.map(([n, p], i) => <li>{i < all.length - 1 ? <a href={href(lang, p)}>{n}</a> : <span aria-current="page">{n}</span>}</li>)}
+  </ol>
+</nav>
+<style>
+  .crumbs { list-style: none; display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s3); }
+  li { display: inline-flex; align-items: center; gap: var(--s3); }
+  li + li::before { content: "/"; opacity: .45; }
+  a { display: inline-flex; align-items: center; min-height: 36px; text-underline-offset: 4px; }
+  span { color: var(--ink-muted); }
+</style>

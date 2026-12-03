@@ -1,0 +1,24 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHead from '../../../components/PageHead.astro';
+import RecipeCard from '../../../components/RecipeCard.astro';
+import { t, href, pick, langPaths, type Lang } from '../../../i18n';
+import { recipes } from '../../../data/recipes';
+import { breadcrumbs } from '../../../lib/schema';
+
+export const getStaticPaths = () => langPaths();
+const { lang } = Astro.props as { lang: Lang };
+const s = t(lang);
+const L = <T,>(en: T, te: T) => pick(lang, en, te);
+---
+<Base lang={lang} path="/kitchen/" title={L('Masala Recipes: Biryani, Sambar and More | RedLand', 'మసాలా వంటకాలు: బిర్యానీ, సాంబార్ | RedLand')}
+  description={L('Hyderabadi biryani, chicken 65, sambar, pani puri, pav bhaji and mutton curry, using RedLand masalas.', 'RedLand మసాలాలతో హైదరాబాదీ బిర్యానీ, చికెన్ 65, సాంబార్, పానీ పూరి, పావ్ భాజీ, మటన్ కూర.')}
+  schema={[breadcrumbs([[s.home, href(lang, '/')], [s.kitchen, href(lang, '/kitchen/')]])]}>
+  <PageHead lang={lang} crumbs={[[s.kitchen, '/kitchen/']]} title={L('From the kitchen', 'వంటింటి నుంచి')} intro={L('The methods RedLand prints for its masalas, written out clearly.', 'RedLand మసాలాల పద్ధతులు, స్పష్టంగా.')} />
+  <div class="wrap grid" data-stagger>{recipes.map((r) => <RecipeCard recipe={r} lang={lang} />)}</div>
+</Base>
+<style>
+  .grid { display: grid; gap: var(--s7) var(--s5); padding-bottom: var(--section); }
+  @media (min-width: 700px) { .grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  @media (min-width: 1100px) { .grid { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+</style>

@@ -1,0 +1,47 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import PageHead from '../../../../components/PageHead.astro';
+import CardGrid from '../../../../components/CardGrid.astro';
+import Faq from '../../../../components/Faq.astro';
+import { t, href, pick, type Lang } from '../../../../i18n';
+import { categories, inCategory, productPath, type Category } from '../../../../data/products';
+import { categoryCopy } from '../../../../data/categoryCopy';
+import { breadcrumbs, faqPage, abs } from '../../../../lib/schema';
+
+export const getStaticPaths = () => (['en', 'te'] as const).flatMap((l) => categories.map((c) => ({ params: { lang: l === 'te' ? 'te' : undefined, category: c.slug }, props: { lang: l, cat: c.slug } })));
+const { lang, cat } = Astro.props as { lang: Lang; cat: Category };
+const s = t(lang);
+const L = <T,>(en: T, te: T) => pick(lang, en, te);
+const c = categories.find((x) => x.slug === cat)!;
+const copy = categoryCopy[cat];
+const items = inCategory(cat);
+const path = `/spices/${cat}/`;
+const faq = L(copy.faq, copy.faqTe);
+const list = { '@type': 'ItemList', itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(href(lang, productPath(p))), name: L(p.name, p.nameTe) })) };
+---
+<Base lang={lang} path={path} title={`${L(copy.title, copy.titleTe)} | RedLand`} description={L(copy.meta, copy.metaTe)}
+  schema={[breadcrumbs([[s.home, href(lang, '/')], [s.spices, href(lang, '/spices/')], [L(c.name, c.nameTe), href(lang, path)]]), list, faqPage(faq)]}>
+  <PageHead lang={lang} title={L(copy.title, copy.titleTe)} intro={L(copy.intro, copy.introTe)} pigment={c.pigment} crumbs={[[s.spices, '/spices/'], [L(c.name, c.nameTe), path]]}>
+    <nav class="filters" aria-label={s.category}>
+      <a href={href(lang, '/spices/')}>{s.all}</a>
+      {categories.map((x) => <a href={href(lang, `/spices/${x.slug}/`)} aria-current={x.slug === cat ? 'page' : undefined}>{L(x.name, x.nameTe)}</a>)}
+    </nav>
+  </PageHead>
+  <div class="wrap"><CardGrid items={items} lang={lang} level="h2" stagger={false} eager={4} /></div>
+  <section class="section">
+    <div class="wrap grid12">
+      <div class="prose about">{L(copy.body, copy.bodyTe).map((p) => <p>{p}</p>)}
+        {cat === 'pastes' && <p><a class="tlink" href={href(lang, '/wholesale/bulk-ginger-garlic-paste/')}>{L('Bulk ginger garlic paste supply', 'బల్క్ పేస్ట్ సరఫరా')}</a></p>}
+        <p><a class="tlink" href={href(lang, '/wholesale/')}>{L('Wholesale supply', 'హోల్‌సేల్ సరఫరా')}</a></p>
+      </div>
+      <div class="q"><h2>{s.faq}</h2><Faq items={faq} /></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s7); }
+  .filters a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--s4); border: 1px solid color-mix(in oklab, var(--ink) 40%, transparent); border-radius: var(--pill); text-decoration: none; }
+  .filters a[aria-current] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .q { display: grid; gap: var(--s5); align-content: start; }
+  @media (min-width: 1024px) { .about { grid-column: 1 / 6; } .q { grid-column: 7 / -1; } }
+</style>

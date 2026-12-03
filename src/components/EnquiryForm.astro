@@ -1,0 +1,52 @@
+---
+import Icon from './Icon.astro';
+import { t, pick, type Lang } from '../i18n';
+import { site } from '../config/site';
+import { wa, mailto } from '../lib/links';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang);
+const L = (en: string, te: string) => pick(lang, en, te);
+const types = [['Shop or kirana store', 'కిరాణా దుకాణం'], ['Distributor', 'డిస్ట్రిబ్యూటర్'], ['Hotel or restaurant', 'హోటల్, రెస్టారెంట్'], ['Caterer', 'క్యాటరర్'], ['Institution', 'సంస్థ'], ['Other', 'ఇతరులు']];
+---
+<section class="enq dark section" id="enquiry">
+  <div class="wrap grid12">
+    <div class="side">
+      <h2>{L('Send a wholesale enquiry', 'హోల్‌సేల్ విచారణ పంపండి')}</h2>
+      <p class="muted">{L('The quickest way is a call or a WhatsApp message. Tell us your business, your city and what you need.', 'కాల్ లేదా వాట్సాప్ అన్నిటికంటే వేగం. మీ వ్యాపారం, ఊరు, కావలసినవి చెప్పండి.')}</p>
+      <div class="actions">
+        <a class="btn btn-leaf" href={wa(s.waWholesale)} data-ev="whatsapp_click"><Icon name="whatsapp" />{site.whatsapp.display}</a>
+        <a class="btn btn-paper" href={`tel:${site.phones[0].tel}`} data-ev="call_click"><Icon name="phone" />{s.call}</a>
+        <a class="btn btn-line" href={mailto(L('Wholesale enquiry', 'హోల్‌సేల్ విచారణ'))} data-ev="email_click"><Icon name="mail" />{s.email}</a>
+      </div>
+      <ul class="nums">{site.phones.map((p) => <li><a href={`tel:${p.tel}`} data-ev="call_click">{p.display}</a></li>)}</ul>
+    </div>
+    <form class="form" data-enquiry data-wa={site.whatsapp.number} data-email={site.email} data-key={site.web3forms || undefined}
+      data-intro={s.waWholesale.split('.')[0] + '.'} data-sent={L('Thank you. Your enquiry has been sent.', 'ధన్యవాదాలు. మీ విచారణ పంపబడింది.')} data-opening={L('Opening your message. Press send to reach us.', 'మీ సందేశం తెరుచుకుంటోంది. పంపు నొక్కండి.')}
+      action={`mailto:${site.email}`} method="post" enctype="text/plain">
+      <label>{L('Your name', 'మీ పేరు')}<input name="Name" autocomplete="name" required /></label>
+      <label>{L('Business name', 'వ్యాపారం పేరు')}<input name="Business" autocomplete="organization" /></label>
+      <label>{L('Business type', 'వ్యాపార రకం')}<select name="Type">{types.map(([en, te]) => <option value={en}>{L(en, te)}</option>)}</select></label>
+      <label>{L('City or town', 'ఊరు')}<input name="City" autocomplete="address-level2" required /></label>
+      <label>{L('Phone number', 'ఫోన్ నంబర్')}<input name="Phone" type="tel" inputmode="tel" autocomplete="tel" required /></label>
+      <label>{L('Products you need', 'కావలసిన ఉత్పత్తులు')}<input name="Products" /></label>
+      <label class="wide">{L('Anything else', 'ఇంకేమైనా')}<textarea name="Message" rows="3"></textarea></label>
+      <div class="wide actions">
+        <button class="btn btn-primary" type="submit" value="whatsapp"><Icon name="whatsapp" />{L('Send on WhatsApp', 'వాట్సాప్‌లో పంపండి')}</button>
+        <button class="btn btn-line" type="submit" value="email">{L('Send by email', 'ఈమెయిల్‌లో పంపండి')}</button>
+      </div>
+      <p class="wide small" role="status" data-status></p>
+    </form>
+  </div>
+</section>
+<style>
+  .side { display: grid; gap: var(--s5); align-content: start; }
+  .nums { list-style: none; display: grid; }
+  .nums a { display: inline-flex; min-height: 44px; align-items: center; font-family: var(--font-display); font-size: var(--fs-h3); text-decoration: none; font-variant-numeric: tabular-nums lining-nums; }
+  .form { display: grid; gap: var(--s4); align-content: start; }
+  label { display: grid; gap: var(--s2); font-size: var(--fs-small); min-width: 0; }
+  input, select, textarea { width: 100%; min-height: 52px; padding: var(--s3) var(--s4); background: var(--paper); color: var(--ink); border: 1px solid var(--paper); border-radius: var(--radius); font-size: 1rem; }
+  textarea { resize: vertical; }
+  @media (min-width: 640px) { .form { grid-template-columns: repeat(2, minmax(0,1fr)); } .wide { grid-column: 1 / -1; } }
+  @media (min-width: 1024px) { .side { grid-column: span 5; } .form { grid-column: 7 / -1; } }
+</style>

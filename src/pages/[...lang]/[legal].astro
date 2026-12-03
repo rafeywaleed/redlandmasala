@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { t, href, pick, type Lang } from '../../i18n';
+import { site } from '../../config/site';
+import { breadcrumbs } from '../../lib/schema';
+
+export const getStaticPaths = () => (['en', 'te'] as const).flatMap((l) => ['privacy', 'terms'].map((legal) => ({ params: { lang: l === 'te' ? 'te' : undefined, legal }, props: { lang: l, kind: legal } })));
+const { lang, kind } = Astro.props as { lang: Lang; kind: 'privacy' | 'terms' };
+const s = t(lang);
+const title = kind === 'privacy' ? s.privacy : s.terms;
+const en = {
+  privacy: [
+    ['Who we are', `This website is run by ${site.legalName}, ${site.offices.kohir.street}, ${site.offices.kohir.district}, ${site.offices.kohir.region}. Contact: ${site.email}.`],
+    ['What you send us', 'When you use the enquiry form, call, email or message us, we receive the details you give, such as your name, phone number, city and requirements. We use them to answer you and to supply orders.'],
+    ['Analytics', 'We may use Google Analytics to understand which pages are used. It sets cookies and receives technical information about your visit. Advertising features are switched off. You can block cookies in your browser.'],
+    ['Other services', 'Links to WhatsApp, Flipkart, Google Maps, YouTube and social networks take you to those services, which have their own policies. Videos load from YouTube only after you press play.'],
+    ['Your choices', `Ask us to see, correct or delete the information you sent by writing to ${site.email}.`],
+  ],
+  terms: [
+    ['Using this site', 'This site describes RedLand products. We try to keep it accurate, but packs, sizes and availability can change.'],
+    ['Product information', 'Check the pack label for ingredients, allergen information, net weight, dates and storage before use. The label on the pack applies if it differs from this site.'],
+    ['Recipes', 'Recipes are guides. Cooking times vary, so make sure food is fully cooked.'],
+    ['Orders', 'Orders placed by call, WhatsApp or email are confirmed by us directly. Purchases on marketplaces follow that marketplace’s terms.'],
+    ['Trade marks', `RedLand and its logo are marks of ${site.legalName}.`],
+  ],
+};
+const te = {
+  privacy: [
+    ['మేము ఎవరం', `ఈ వెబ్‌సైట్ ${site.legalName}, కోహిర్ నడుపుతుంది. సంప్రదించండి: ${site.email}.`],
+    ['మీరు పంపే సమాచారం', 'ఫారం, కాల్, ఈమెయిల్ లేదా సందేశం ద్వారా మీరు ఇచ్చే పేరు, ఫోన్, ఊరు వంటి వివరాలు మీకు సమాధానం ఇవ్వడానికి, ఆర్డర్లకు వాడతాం.'],
+    ['అనలిటిక్స్', 'ఏ పేజీలు వాడుతున్నారో తెలుసుకోవడానికి Google Analytics వాడవచ్చు. ప్రకటనల ఫీచర్లు ఆఫ్‌లో ఉంటాయి.'],
+    ['ఇతర సేవలు', 'వాట్సాప్, ఫ్లిప్‌కార్ట్, మ్యాప్స్, యూట్యూబ్ లింక్‌లకు వాటి స్వంత విధానాలు ఉంటాయి.'],
+    ['మీ హక్కులు', `మీ సమాచారం చూడటానికి, సరిచేయడానికి, తొలగించడానికి ${site.email} కు రాయండి.`],
+  ],
+  terms: [
+    ['సైట్ వాడకం', 'ఈ సైట్ RedLand ఉత్పత్తులను వివరిస్తుంది. ప్యాక్‌లు, సైజులు, అందుబాటు మారవచ్చు.'],
+    ['ఉత్పత్తి సమాచారం', 'వాడే ముందు ప్యాక్ లేబుల్ చూడండి. తేడా ఉంటే లేబులే చెల్లుతుంది.'],
+    ['వంటకాలు', 'వంటకాలు మార్గదర్శకాలు మాత్రమే. ఆహారం పూర్తిగా ఉడికిందో లేదో చూసుకోండి.'],
+    ['ఆర్డర్లు', 'కాల్, వాట్సాప్, ఈమెయిల్ ఆర్డర్లను మేము నేరుగా నిర్ధారిస్తాం.'],
+    ['ట్రేడ్ మార్క్', `RedLand, లోగో ${site.legalName} కు చెందినవి.`],
+  ],
+};
+const body = pick(lang, en, te)[kind];
+---
+<Base lang={lang} path={`/${kind}/`} title={`${title} | RedLand Masala`} description={pick(lang, kind === 'privacy' ? 'How RedLand Masala and Deccan Food Products handle enquiries, analytics and your personal information.' : 'Terms for using the RedLand Masala website, product information, recipes and orders.', kind === 'privacy' ? 'మీ విచారణలు, అనలిటిక్స్, వ్యక్తిగత సమాచారాన్ని RedLand ఎలా వాడుతుందో.' : 'RedLand వెబ్‌సైట్, ఉత్పత్తి సమాచారం, వంటకాలు, ఆర్డర్ల నిబంధనలు.')} schema={[breadcrumbs([[s.home, href(lang, '/')], [title, href(lang, `/${kind}/`)]])]}>
+  <PageHead lang={lang} crumbs={[[title, `/${kind}/`]]} title={title} />
+  <div class="wrap grid12 body"><div class="prose text">{body.map(([h, p]) => <><h2>{h}</h2><p>{p}</p></>)}</div></div>
+</Base>
+<style>.body { padding-bottom: var(--section); } @media (min-width: 1024px) { .text { grid-column: 1 / 9; } }</style>

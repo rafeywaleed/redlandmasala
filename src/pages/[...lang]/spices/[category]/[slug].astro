@@ -1,0 +1,146 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../../../../layouts/Base.astro';
+import Breadcrumbs from '../../../../components/Breadcrumbs.astro';
+import Pack from '../../../../components/Pack.astro';
+import CardGrid from '../../../../components/CardGrid.astro';
+import Faq from '../../../../components/Faq.astro';
+import Icon from '../../../../components/Icon.astro';
+import { t, href, pick, type Lang } from '../../../../i18n';
+import { products, categories, inCategory, productPath, packLabels, type Product } from '../../../../data/products';
+import { recipes } from '../../../../data/recipes';
+import { site } from '../../../../config/site';
+import { wa } from '../../../../lib/links';
+import { breadcrumbs, faqPage, abs } from '../../../../lib/schema';
+import { photo, packImage } from '../../../../lib/images';
+
+export const getStaticPaths = () => (['en', 'te'] as const).flatMap((l) => products.map((p) => ({ params: { lang: l === 'te' ? 'te' : undefined, category: p.category, slug: p.slug }, props: { lang: l, p } })));
+const { lang, p } = Astro.props as { lang: Lang; p: Product };
+const s = t(lang);
+const L = <T,>(en: T, te: T) => pick(lang, en, te);
+const name = L(p.name, p.nameTe);
+const cat = categories.find((c) => c.slug === p.category)!;
+const path = productPath(p);
+const packs = packLabels(p, lang === 'te');
+const firstPack = packs[0] ?? L('size to be confirmed', 'సైజు చెప్పండి');
+const uses = L(p.uses, p.usesTe);
+const inRecipes = recipes.filter((r) => r.products.includes(p.slug));
+const pool = [...inCategory(p.category), ...products].filter((x, i, a) => x.slug !== p.slug && a.indexOf(x) === i);
+const order = pool.sort((a, b) => Number(b.uses.some((u) => p.uses.includes(u))) - Number(a.uses.some((u) => p.uses.includes(u))));
+const pairs = order.slice(0, 4);
+const spiceShot = photo(`spice-${p.slug}`) ?? (p.category === 'pastes' ? photo('spice-ginger') : undefined) ?? (p.slug.includes('biryani') ? photo('dish-biryani') : p.slug === 'chicken' ? photo('curry') : undefined);
+const faq: [string, string][] = [
+  [L(`How do I order ${p.name}?`, `${p.nameTe} ఎలా ఆర్డర్ చేయాలి?`), L(`Send us a WhatsApp message on ${site.whatsapp.display} with the pack size, quantity and your PIN code${p.flipkart ? ', or buy it on Flipkart' : ''}.`, `ప్యాక్ సైజు, పరిమాణం, పిన్ కోడ్‌తో ${site.whatsapp.display} కు వాట్సాప్ చేయండి${p.flipkart ? ', లేదా ఫ్లిప్‌కార్ట్‌లో కొనండి' : ''}.`)],
+  [L('Which pack sizes are there?', 'ఏ ప్యాక్ సైజులు ఉన్నాయి?'), packs.length ? packs.join(', ') + '.' : L('Message us and we will tell you the sizes in stock.', 'అందుబాటులో ఉన్న సైజుల కోసం మాకు సందేశం పంపండి.')],
+  [L('Can I buy it in bulk?', 'బల్క్‌గా కొనవచ్చా?'), L('Yes. Shops, distributors, hotels and caterers can ask us for wholesale supply by call, WhatsApp or email.', 'అవును. దుకాణాలు, డిస్ట్రిబ్యూటర్లు, హోటళ్లు, క్యాటరర్లు కాల్, వాట్సాప్ లేదా ఈమెయిల్ ద్వారా అడగవచ్చు.')],
+];
+const img = packImage(p.slug);
+const productLd = { '@type': 'Product', name, alternateName: [p.name, p.nameTe, p.nameHi].filter(Boolean), description: L(p.summary, p.summaryTe), category: cat.name, brand: { '@type': 'Brand', name: 'RedLand' }, manufacturer: { '@id': abs('/#org') }, url: abs(href(lang, path)), ...(img ? { image: abs(img.src) } : {}) };
+const metaName = p.category === 'pastes' ? name : L(/masala|powder|karam/i.test(p.name) ? p.name : `${p.name} Powder`, p.nameTe);
+---
+<Base lang={lang} path={path} image={`/og/${p.slug}.jpg`} title={`${metaName} | RedLand Masala`.slice(0, 65)} description={`${L(p.summary, p.summaryTe)} ${L('From RedLand, Telangana.', 'RedLand, తెలంగాణ.')}`.slice(0, 158)}
+  waText={s.waProduct(name, firstPack)} hideFabMobile
+  schema={[breadcrumbs([[s.home, href(lang, '/')], [s.spices, href(lang, '/spices/')], [L(cat.name, cat.nameTe), href(lang, `/spices/${cat.slug}/`)], [name, href(lang, path)]]), productLd, faqPage(faq)]}>
+  <section class="top" style={`--pg:${p.pigment}`}>
+    <div class="stage">
+      <span class="ghost" aria-hidden="true" lang={L('te', 'en')}>{L(p.nameTe, p.name)}</span>
+      <span class="wash sw" aria-hidden="true" style="--pg:var(--pg2);--o:.78;--mask:url(/art/bloom-2.webp)"></span>
+      <div class="hold" transition:name={`pack-${p.slug}`}><Pack product={p} lang={lang} sizes="(max-width: 899px) 70vw, 36vw" widths={[320, 520, 720, 900]} eager /></div>
+    </div>
+    <div class="info">
+      <Breadcrumbs lang={lang} items={[[s.spices, '/spices/'], [L(cat.name, cat.nameTe), `/spices/${cat.slug}/`], [name, path]]} />
+      <h1>{name}</h1>
+      <p class="names lead"><span lang={L('te', 'en')}>{L(p.nameTe, p.name)}</span>{p.nameHi && <span lang="hi">{p.nameHi}</span>}</p>
+      <p class="lead sum">{L(p.summary, p.summaryTe)}</p>
+      <div class="sizes">
+        <h2 class="sub">{s.sizes}</h2>
+        {packs.length ? (
+          <div class="chips" data-sizes data-wa={site.whatsapp.number} data-msg={s.waProduct(name, '__PACK__')}>
+            {packs.map((k, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>{k}</button>)}
+          </div>
+        ) : <p class="muted">{s.sizesOnReq}</p>}
+      </div>
+      <div class="actions">
+        <a class="btn btn-leaf" href={wa(s.waProduct(name, firstPack))} data-order data-ev="whatsapp_click" data-product={p.slug}><Icon name="whatsapp" />{s.orderWa}</a>
+        {p.flipkart && <a class="btn btn-primary" href={p.flipkart} target="_blank" rel="noopener" data-ev="store_click" data-store="Flipkart" data-product={p.slug}><Icon name="bag" />{s.buyOn} Flipkart</a>}
+        <a class="btn btn-line" href={`tel:${site.phones[0].tel}`} data-ev="call_click" data-product={p.slug}><Icon name="phone" />{s.call}</a>
+      </div>
+      <dl class="label small">
+        <div><dt>{s.format}</dt><dd>{packs.length ? packs.join(', ') : s.sizesOnReq}</dd></div>
+        <div><dt>{s.category}</dt><dd>{L(cat.name, cat.nameTe)}</dd></div>
+        <div><dt>{s.store}</dt><dd>{s.storeText}</dd></div>
+        <div><dt>{s.fssai}</dt><dd>{site.fssai}</dd></div>
+        <div class="full"><dd>{s.madeBy}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap grid12">
+      <div class="body prose" data-reveal>
+        <h2>{s.about}</h2>
+        <p class="lead">{L(p.summary, p.summaryTe)}</p>
+        <p>{L(`Use it in ${uses.join(', ').toLowerCase()}. Add it to taste, and keep the pack closed between uses so the aroma stays.`, `${uses.join(', ')} వంటల్లో వాడండి. రుచికి తగినంత వేసి, సువాసన నిలవడానికి మూత పెట్టి ఉంచండి.`)}</p>
+        {p.ingredients && <><h2>{s.ingredients}</h2><p lang="en">{p.ingredients}</p><p class="small muted">{s.checkPack}</p></>}
+        <h2>{s.useIn}</h2>
+        <ul class="uses">{uses.map((u) => <li>{u}</li>)}</ul>
+      </div>
+      <div class="side">
+        {spiceShot && <div class="shot" data-brush><Picture src={spiceShot} alt={L(`${p.name}: ingredients and cooking`, `${p.nameTe}: వంట చిత్రం`)} formats={['avif']} widths={[480, 800, 1200]} sizes="(max-width: 1023px) 100vw, 45vw" /></div>}
+        {inRecipes.length > 0 && <div><h2 class="sub">{s.recipes}</h2><ul class="reclist">{inRecipes.map((r) => <li><a data-center href={href(lang, `/kitchen/${r.slug}/`)}><span>{L(r.title, r.titleTe)}</span><span class="small muted">{r.minutes} {L('minutes', 'నిమిషాలు')}</span></a></li>)}</ul></div>}
+        <div><h2 class="sub">{s.faq}</h2><Faq items={faq} /></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section pairs"><div class="wrap"><h2>{s.pairs}</h2><CardGrid items={pairs} lang={lang} /></div></section>
+
+  <div class="bar" aria-label={s.orderWa}>
+    <a class="btn btn-leaf" href={wa(s.waProduct(name, firstPack))} data-order data-ev="whatsapp_click" data-product={p.slug}><Icon name="whatsapp" />{s.orderWa}</a>
+    {p.flipkart ? <a class="btn btn-primary" href={p.flipkart} target="_blank" rel="noopener" data-ev="store_click" data-store="Flipkart">Flipkart</a> : <a class="btn btn-primary" href={`tel:${site.phones[0].tel}`} data-ev="call_click">{s.call}</a>}
+  </div>
+</Base>
+
+<style>
+  .top { display: grid; --pg2: color-mix(in oklab, var(--pg) 88%, var(--paper)); }
+  .stage { position: relative; isolation: isolate; overflow: clip; min-height: min(118vw, 74svh); background: color-mix(in oklab, var(--pg) 20%, var(--paper)); margin-top: var(--header); }
+  .ghost { position: absolute; z-index: -1; left: 0; right: 0; bottom: 2%; text-align: center; font-size: clamp(3.5rem, 13vw, 11rem); line-height: 1.15; font-weight: 700; opacity: .09; overflow-wrap: anywhere; }
+  .sw { z-index: -1; inset: 4% -6%; }
+  .hold { position: absolute; inset: 16% 12% 8%; animation: rise var(--t-art) var(--ease-out) both; }
+  @keyframes rise { from { translate: 0 20px; opacity: 0; } }
+  .info { display: grid; gap: var(--s5); align-content: start; padding: var(--s6) var(--gutter) 0; min-width: 0; }
+  .info h1 { font-size: clamp(2.25rem, 3.4vw + 1.2rem, 4.5rem); }
+  .names { display: flex; flex-wrap: wrap; column-gap: var(--s6); color: var(--ink-muted); margin-top: calc(var(--s3) * -1); }
+  .sum { max-width: 40ch; }
+  .sub { font-size: var(--fs-h3); margin-bottom: var(--s3); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .chips button { min-height: 44px; min-width: 44px; padding-inline: var(--s4); border: 1px solid color-mix(in oklab, var(--ink) 38%, transparent); border-radius: var(--pill); font-variant-numeric: tabular-nums lining-nums; transition: background-color var(--t-state) var(--ease-out), color var(--t-state) var(--ease-out), scale var(--t-press) var(--ease-press); }
+  .chips button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .chips button:active { scale: .96; }
+  .label { border: 1px solid var(--ink); border-radius: var(--radius); }
+  .label div { display: grid; grid-template-columns: 9em minmax(0,1fr); gap: var(--s3); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums lining-nums; }
+  .label div:last-child { border-bottom: 0; }
+  .label .full { grid-template-columns: 1fr; }
+  .label dt { font-weight: 500; }
+  @media (min-width: 900px) {
+    .top { grid-template-columns: minmax(0,7fr) minmax(0,5fr); align-items: start; }
+    .stage { position: sticky; top: 0; height: 100svh; min-height: 600px; margin-top: 0; }
+    .hold { inset: 18% 14% 10%; }
+    .info { padding: calc(var(--header) + var(--s6)) var(--gutter) var(--s8) var(--s7); }
+  }
+  .body, .side { align-content: start; }
+  .side { display: grid; gap: var(--s7); }
+  .shot :global(img) { width: 100%; height: auto; border-radius: var(--radius); }
+  .uses { display: flex; flex-wrap: wrap; gap: var(--s2); list-style: none; padding-left: 0 !important; }
+  .uses li { border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--s2) var(--s4); }
+  .reclist { list-style: none; border-top: 1px solid var(--rule); }
+  .reclist a { display: flex; justify-content: space-between; align-items: center; gap: var(--s4); min-height: 64px; border-bottom: 1px solid var(--rule); text-decoration: none; font-family: var(--font-display); font-size: var(--fs-lead); transition: padding var(--t-state) var(--ease-out), background-color var(--t-state) var(--ease-out); }
+  :global(html:lang(te)) .reclist a { font-family: var(--font-telugu); }
+  @media (hover: hover) { .reclist a:hover { background: var(--paper-2); padding-inline: var(--s3); } }
+  .reclist a.is-active { background: var(--paper-2); padding-inline: var(--s3); }
+  @media (min-width: 1024px) { .body { grid-column: 1 / 7; } .side { grid-column: 8 / -1; } }
+  .pairs h2 { margin-bottom: var(--s7); }
+  .bar { position: sticky; bottom: 0; z-index: 50; display: flex; gap: var(--s2); padding: var(--s3) var(--gutter) calc(var(--s3) + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--rule); }
+  .bar .btn { flex: 1; min-height: 48px; }
+  @media (min-width: 900px) { .bar { display: none; } }
+</style>

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.astro/
+source-assets/raw-video/
+source-assets/youtube/*.mp4
+source-assets/youtube/*.webm
+*.log
+.env
+.claude/settings.local.json
+.hallmark/
+source-assets/flow/
+source-assets/youtube/
+.claude/scheduled_tasks.lock

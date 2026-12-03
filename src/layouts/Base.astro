@@ -1,0 +1,66 @@
+---
+import '@fontsource-variable/hanken-grotesk';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import { ClientRouter } from 'astro:transitions';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { t, href, type Lang } from '../i18n';
+import { site } from '../config/site';
+import { wa } from '../lib/links';
+import { graph, organization, website, abs } from '../lib/schema';
+
+interface Props { lang: Lang; path: string; title: string; description: string; overDark?: boolean; schema?: object[]; waText?: string; hideFabMobile?: boolean; image?: string; noindex?: boolean }
+const { lang, path, title, description, overDark, schema = [], waText, hideFabMobile, image = '/og.jpg', noindex } = Astro.props;
+const s = t(lang);
+const canonical = abs(href(lang, path));
+---
+<!doctype html>
+<html lang={lang === 'te' ? 'te' : 'en-IN'} class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && (
+      <Fragment>
+        <link rel="canonical" href={canonical} />
+        <link rel="alternate" hreflang="en-IN" href={abs(path)} />
+        <link rel="alternate" hreflang="te-IN" href={abs('/te' + path)} />
+        <link rel="alternate" hreflang="x-default" href={abs(path)} />
+      </Fragment>
+    )}
+    <meta property="og:type" content="website" /><meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} /><meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} /><meta property="og:image" content={abs(image)} />
+    <meta property="og:locale" content={lang === 'te' ? 'te_IN' : 'en_IN'} />
+    <meta name="twitter:card" content="summary_large_image" /><meta name="twitter:site" content="@Redland_spices" />
+    <meta name="theme-color" content={overDark ? '#AE2A17' : '#FCF7EF'} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" /><link rel="icon" href="/favicon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" /><link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preload" href="/fonts/anek-display.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>document.documentElement.classList.replace('no-js','js')</script>
+    <script type="application/ld+json" set:html={graph(organization(), website(lang), ...schema)} />
+    <ClientRouter />
+  </head>
+  <body data-ga={site.ga4} data-lang={lang}>
+    <a class="skip" href="#main">{s.skip}</a>
+    <Header lang={lang} path={noindex ? '/' : path} overDark={overDark} />
+    <main id="main"><slot /></main>
+    <Footer lang={lang} path={noindex ? '/' : path} />
+    <a class:list={['fab', { 'no-mobile': hideFabMobile }]} href={wa(waText ?? s.waGeneral)} data-fab data-ev="whatsapp_click" rel="noopener" aria-label={`${s.whatsapp} ${site.whatsapp.display}`}><Icon name="whatsapp" size={28} /></a>
+    {site.ga4 && <div class="notice" data-notice hidden><p class="small">{s.notice} <a href={href(lang, '/privacy/')}>{s.privacy}</a></p><button type="button" class="btn btn-primary" data-notice-ok>{s.ok}</button></div>}
+    <script>import '../scripts/app';</script>
+  </body>
+</html>
+<style is:global>
+  .fab { position: fixed; z-index: 55; right: max(16px, env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: var(--pill); background: var(--leaf); color: var(--paper); display: grid; place-content: center; box-shadow: var(--lift); transition: opacity var(--t-state) var(--ease-out), translate var(--t-hover) var(--ease-out), scale var(--t-press) var(--ease-press); }
+  .js .fab:not(.is-on) { opacity: 0; translate: 0 24px; pointer-events: none; visibility: hidden; }
+  .fab:active { scale: .94; }
+  @media (max-width: 899px) { .fab.no-mobile { display: none; } }
+  .notice { position: fixed; z-index: 70; left: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); right: 84px; max-width: 420px; display: flex; gap: var(--s3); align-items: center; padding: var(--s3) var(--s4); background: var(--ink); color: var(--paper); border-radius: var(--radius); box-shadow: var(--lift); }
+  .notice[hidden] { display: none; }
+  .notice .btn { min-height: 44px; }
+</style>

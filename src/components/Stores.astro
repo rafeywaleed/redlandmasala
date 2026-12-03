@@ -1,0 +1,29 @@
+---
+import Icon from './Icon.astro';
+import { t, pick, type Lang } from '../i18n';
+import { site } from '../config/site';
+import { wa } from '../lib/links';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang);
+const tiles = [
+  ...site.stores.map((st) => ({ name: st.name, line: pick(lang, 'Our own listings, sold by RedLand', 'RedLand స్వయంగా అమ్మే లిస్టింగ్‌లు'), url: st.url, ev: 'store_click', store: st.name, icon: 'bag' as const, pg: '#E3A21A' })),
+  { name: s.whatsapp, line: site.whatsapp.display, url: wa(s.waGeneral), ev: 'whatsapp_click', store: undefined, icon: 'whatsapp' as const, pg: '#3E5A2B' },
+  { name: s.call, line: site.phones[0].display, url: `tel:${site.phones[0].tel}`, ev: 'call_click', store: undefined, icon: 'phone' as const, pg: '#A63A20' },
+];
+---
+<ul class="stores" data-stagger>
+  {tiles.map((x, i) => <li><a href={x.url} data-center data-ev={x.ev} data-store={x.store} rel="noopener" target={x.url.startsWith('tel:') ? undefined : '_blank'} style={`--pg:${x.pg};--mask:url(/art/bloom-${(i % 4) + 1}.webp)`}>
+    <span class="blot" aria-hidden="true"></span><Icon name={x.icon} size={28} /><span class="n">{x.name}</span><span class="small muted">{x.line}</span></a></li>)}
+</ul>
+<style>
+  .stores { list-style: none; display: grid; gap: var(--s3); }
+  @media (min-width: 760px) { .stores { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); } }
+  a { position: relative; isolation: isolate; overflow: hidden; display: grid; gap: var(--s2); align-content: end; min-height: 200px; padding: var(--s5); text-decoration: none; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--card); transition: border-color var(--t-state) var(--ease-out), scale var(--t-press) var(--ease-press); }
+  a:active { scale: .985; }
+  .blot { position: absolute; z-index: -1; width: 260px; height: 260px; right: -70px; top: -80px; background: var(--pg); -webkit-mask: var(--mask) center / contain no-repeat; mask: var(--mask) center / contain no-repeat; opacity: .22; scale: .8; transition: scale var(--t-art) var(--ease-out), opacity var(--t-art) var(--ease-out); }
+  .n { font-family: var(--font-display); font-weight: 800; font-stretch: 88%; font-size: var(--fs-h2); line-height: 1; margin-top: var(--s5); }
+  :global(html:lang(te)) .n { font-family: var(--font-telugu); }
+  @media (hover: hover) { a:hover { border-color: var(--ink); } a:hover .blot { scale: 1.25; opacity: .4; } }
+  a.is-active { border-color: var(--ink); } a.is-active .blot { scale: 1.25; opacity: .4; }
+</style>

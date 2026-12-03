@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Stores from '../../components/Stores.astro';
+import CardGrid from '../../components/CardGrid.astro';
+import { t, href, pick, langPaths, type Lang } from '../../i18n';
+import { products } from '../../data/products';
+import { site } from '../../config/site';
+import { breadcrumbs, places } from '../../lib/schema';
+
+export const getStaticPaths = () => langPaths();
+const { lang } = Astro.props as { lang: Lang };
+const s = t(lang);
+const L = <T,>(en: T, te: T) => pick(lang, en, te);
+const online = products.filter((p) => p.flipkart);
+---
+<Base lang={lang} path="/where-to-buy/" title={L('Buy RedLand Masala Online and in Hyderabad', 'RedLand మసాలా ఎక్కడ కొనాలి')}
+  description={L('Buy RedLand masala on Flipkart, order on WhatsApp, or visit the Begum Bazaar sale depot in Hyderabad.', 'ఫ్లిప్‌కార్ట్‌లో కొనండి, వాట్సాప్‌లో ఆర్డర్ చేయండి, లేదా హైదరాబాద్ బేగం బజార్ డిపో సందర్శించండి.')}
+  schema={[breadcrumbs([[s.home, href(lang, '/')], [s.buy, href(lang, '/where-to-buy/')]]), places()]}>
+  <PageHead lang={lang} crumbs={[[s.buy, '/where-to-buy/']]} title={s.buy} intro={L('We sell our own listings online, take orders on WhatsApp, and have a sale depot in Hyderabad.', 'ఆన్‌లైన్ లిస్టింగ్‌లు మేమే అమ్ముతాం, వాట్సాప్‌లో ఆర్డర్లు తీసుకుంటాం, హైదరాబాద్‌లో సేల్ డిపో ఉంది.')} />
+  <div class="wrap"><Stores lang={lang} /></div>
+  <section class="section">
+    <div class="wrap grid12 places">
+      {[[s.depot, site.offices.hyderabad], [s.headOffice, site.offices.kohir]].map(([n, o]: any) => (
+        <div class="place" data-reveal><h2>{n}</h2><p class="lead">{o.street}<br />{o.district}, {o.region} {o.postal}</p><p><a class="tlink" href={o.map} target="_blank" rel="noopener">{s.openMaps}</a></p></div>
+      ))}
+    </div>
+  </section>
+  <section class="wrap online"><h2>{L('On Flipkart now', 'ఫ్లిప్‌కార్ట్‌లో')}</h2><CardGrid items={online} lang={lang} /></section>
+</Base>
+<style>
+  .place { display: grid; gap: var(--s3); border-top: 1px solid var(--ink); padding-top: var(--s5); }
+  @media (min-width: 1024px) { .places .place { grid-column: span 6; } }
+  .online { padding-bottom: var(--section); }
+  .online h2 { margin-bottom: var(--s7); }
+</style>

@@ -1,0 +1,28 @@
+---
+import { Picture } from 'astro:assets';
+import Pack from './Pack.astro';
+import { bySlug } from '../data/products';
+import type { Recipe } from '../data/recipes';
+import { photo } from '../lib/images';
+import { href, pick, type Lang } from '../i18n';
+interface Props { recipe: Recipe; lang: Lang; level?: 'h2' | 'h3' }
+const { recipe: r, lang, level: H = 'h2' } = Astro.props;
+const L = <T,>(en: T, te: T) => pick(lang, en, te);
+const p = bySlug(r.products[0]);
+const img = photo(`dish-${r.image}`);
+---
+<a class="rc" data-center href={href(lang, `/kitchen/${r.slug}/`)} style={`--pg:${p.pigment}`}>
+  <span class="shot">{img ? <Picture src={img} alt="" formats={['avif']} widths={[360, 640, 960]} sizes="(max-width: 699px) 100vw, 45vw" class="dish" /> : <><span class="blot"></span><span class="solo"><Pack product={p} lang={lang} sizes="220px" /></span></>}</span>
+  <H class="t">{L(r.title, r.titleTe)}</H>
+  <p class="small muted">{r.minutes} {L('minutes', 'నిమిషాలు')}, {L(`serves ${r.serves}`, `${r.serves} మందికి`)}</p>
+</a>
+<style>
+  .rc { display: grid; gap: var(--s2); text-decoration: none; align-content: start; }
+  .t { font-size: var(--fs-h3); }
+  .shot { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius); background: var(--paper-2); margin-bottom: var(--s3); }
+  .blot { position: absolute; inset: -6%; background: var(--pg); -webkit-mask: url(/art/bloom-2.webp) center / contain no-repeat; mask: url(/art/bloom-2.webp) center / contain no-repeat; opacity: .5; transition: scale var(--t-art) var(--ease-out), opacity var(--t-art) var(--ease-out); }
+  .solo { position: absolute; inset: 10% 20% 8%; transition: translate var(--t-hover) var(--ease-out); }
+  .shot :global(.dish) { width: 100%; height: 100%; object-fit: cover; transition: scale var(--t-art) var(--ease-out); }
+  @media (hover: hover) { .rc:hover :global(.dish) { scale: 1.05; } .rc:hover .blot { scale: 1.12; opacity: .8; } .rc:hover .solo { translate: 0 -8px; } }
+  .rc.is-active :global(.dish) { scale: 1.05; } .rc.is-active .blot { scale: 1.12; opacity: .8; } .rc.is-active .solo { translate: 0 -8px; }
+</style>

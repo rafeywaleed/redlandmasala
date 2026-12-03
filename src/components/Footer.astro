@@ -1,0 +1,67 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { t, href, type Lang } from '../i18n';
+import { site } from '../config/site';
+import { categories } from '../data/products';
+interface Props { lang: Lang; path: string }
+const { lang, path } = Astro.props;
+const s = t(lang);
+const socials = [['instagram', 'Instagram', site.social.instagram], ['facebook', 'Facebook', site.social.facebook], ['youtube', 'YouTube', site.social.youtube], ['x', 'X', site.social.x]] as const;
+const wholesale = lang === 'te'
+  ? [['/wholesale/', 'హోల్‌సేల్ సరఫరా'], ['/wholesale/hotels-restaurants-caterers/', 'హోటళ్లు, క్యాటరర్లు'], ['/wholesale/retailers-distributors/', 'దుకాణాలు, డిస్ట్రిబ్యూటర్లు'], ['/wholesale/bulk-ginger-garlic-paste/', 'బల్క్ అల్లం వెల్లుల్లి పేస్ట్']]
+  : [['/wholesale/', 'Wholesale supply'], ['/wholesale/hotels-restaurants-caterers/', 'Hotels and caterers'], ['/wholesale/retailers-distributors/', 'Shops and distributors'], ['/wholesale/bulk-ginger-garlic-paste/', 'Bulk ginger garlic paste']];
+const company = [['/our-story/', s.story], ['/kitchen/', s.kitchen], ['/where-to-buy/', s.buy], ['/faq/', s.faq], ['/privacy/', s.privacy], ['/terms/', s.terms]];
+const other: Lang = lang === 'en' ? 'te' : 'en';
+---
+<footer class="foot dark" data-footer>
+  <div class="wrap">
+    <div class="top">
+      <a class="flogo" href={href(lang, '/')} aria-label={site.name}><Logo /></a>
+      <ul class="social" aria-label={s.follow}>
+        {socials.map(([i, n, u]) => <li><a href={u} rel="noopener me" target="_blank"><Icon name={i} /><span class="sr-only">{n}</span></a></li>)}
+      </ul>
+    </div>
+    <div class="cols">
+      <nav aria-label={s.spices}><h2>{s.spices}</h2><ul class="list">{categories.map((c) => <li><a href={href(lang, `/spices/${c.slug}/`)}>{lang === 'te' ? c.nameTe : c.name}</a></li>)}<li><a href={href(lang, '/spices/')}>{s.allSpices}</a></li></ul></nav>
+      <nav aria-label={s.wholesale}><h2>{s.wholesale}</h2><ul class="list">{wholesale.map(([p, n]) => <li><a href={href(lang, p)}>{n}</a></li>)}</ul></nav>
+      <nav aria-label="Company"><h2>RedLand</h2><ul class="list">{company.map(([p, n]) => <li><a href={href(lang, p)}>{n}</a></li>)}</ul></nav>
+      <div><h2>{s.contact}</h2>
+        <ul class="list">
+          <li><a href={`https://wa.me/${site.whatsapp.number}`} data-ev="whatsapp_click">{s.whatsapp} {site.whatsapp.display}</a></li>
+          {site.phones.slice(1).map((p) => <li><a href={`tel:${p.tel}`} data-ev="call_click">{p.display}</a></li>)}
+          <li><a href={`mailto:${site.email}`} data-ev="email_click">{site.email}</a></li>
+          {site.stores.map((st) => <li><a href={st.url} rel="noopener" target="_blank" data-ev="store_click" data-store={st.name}>{s.buyOn} {st.name}</a></li>)}
+        </ul>
+      </div>
+    </div>
+    <div class="addr small muted">
+      <p><strong>{s.headOffice}</strong><br />{site.legalName}, {site.offices.kohir.street}, {site.offices.kohir.district}, {site.offices.kohir.region} {site.offices.kohir.postal}<br /><a href={site.offices.kohir.map} target="_blank" rel="noopener">{s.openMaps}</a></p>
+      <p><strong>{s.depot}</strong><br />{site.offices.hyderabad.street}, {site.offices.hyderabad.district} {site.offices.hyderabad.postal}<br /><a href={site.offices.hyderabad.map} target="_blank" rel="noopener">{s.openMaps}</a></p>
+    </div>
+    <div class="legal small muted">
+      <p>© {new Date().getFullYear()} {site.legalName}</p>
+      <p>{s.fssai} {site.fssai}</p>
+      <p>{s.gstin} {site.gstin}</p>
+      <p><a href={href(other, path)} lang={other} data-lang={other}>{other === 'te' ? 'తెలుగులో చూడండి' : 'View in English'}</a></p>
+    </div>
+  </div>
+</footer>
+<style>
+  .foot { padding-block: var(--s9) calc(var(--s8) + env(safe-area-inset-bottom)); --logo-box: #8fbb68; }
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--s6); padding-bottom: var(--s7); border-bottom: 1px solid color-mix(in oklab, var(--paper) 16%, transparent); }
+  .flogo { display: block; width: min(520px, 100%); }
+  .social { display: flex; gap: var(--s2); }
+  .social a { width: 48px; height: 48px; display: grid; place-content: center; border: 1px solid color-mix(in oklab, var(--paper) 24%, transparent); border-radius: var(--radius); transition: background-color var(--t-state) var(--ease-out), color var(--t-state) var(--ease-out); }
+  @media (hover: hover) { .social a:hover { background: var(--paper); color: var(--ink); } }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--s7) var(--s5); padding-block: var(--s7); }
+  @media (max-width: 439px) { .cols { grid-template-columns: minmax(0,1fr); } }
+  @media (min-width: 900px) { .cols { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+  h2 { font-size: var(--fs-h3); margin-bottom: var(--s3); }
+  .list a { display: inline-flex; align-items: center; min-height: 40px; text-decoration: none; overflow-wrap: anywhere; }
+  @media (hover: hover) { .list a:hover { color: var(--haldi); } }
+  .addr { display: grid; gap: var(--s5); padding-block: var(--s6); border-top: 1px solid color-mix(in oklab, var(--paper) 16%, transparent); }
+  @media (min-width: 760px) { .addr { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  .addr strong { color: var(--paper); font-weight: 500; }
+  .legal { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s6); padding-top: var(--s5); border-top: 1px solid color-mix(in oklab, var(--paper) 16%, transparent); }
+</style>

@@ -1,0 +1,54 @@
+---
+// Six pure spices as solid blocks of their own colour, all visible at once.
+import { Picture } from 'astro:assets';
+import Pack from './Pack.astro';
+import { photo } from '../lib/images';
+import { bySlug, productPath } from '../data/products';
+import { href, pick, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const list = ['haldi', 'mirchi', 'dhaniya', 'black-pepper', 'zeera', 'garam'].map(bySlug);
+const short: Record<string, [string, string]> = { haldi: ['Haldi', 'పసుపు'], mirchi: ['Mirchi', 'కారం'], dhaniya: ['Dhaniya', 'ధనియాలు'], 'black-pepper': ['Pepper', 'మిరియాలు'], zeera: ['Zeera', 'జీలకర్ర'], garam: ['Garam', 'గరం మసాలా'] };
+const i18 = lang === 'te' ? 1 : 0;
+---
+<ul class="spices" data-stagger>
+  {list.map((p, i) => (
+    <li>
+      <a data-center href={href(lang, productPath(p))} style={`--pg:${p.pigment};--ci:${p.ink};--mask:url(/art/bloom-${(i % 4) + 1}.webp)`}>
+        <span class="name">{short[p.slug][i18]}</span>
+        <span class="other" lang={lang === 'te' ? 'en' : 'te'}>{short[p.slug][1 - i18]}</span>
+        <span class="uses">{pick(lang, p.uses, p.usesTe).slice(0, 3).join(', ')}</span>
+        <span class="art">{photo(`spice-${p.slug}`) ? <span class="ph"><Picture src={photo(`spice-${p.slug}`)!} alt="" formats={['avif']} widths={[360, 560, 800]} sizes="(max-width: 899px) 50vw, 33vw" /></span> : <span class="splash" aria-hidden="true"></span>}<span class="pk"><Pack product={p} lang={lang} sizes="(max-width: 899px) 36vw, 18vw" /></span></span>
+      </a>
+    </li>
+  ))}
+</ul>
+<style>
+  .spices { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--s3); }
+  @media (min-width: 900px) { .spices { grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--s5); } }
+  li { display: flex; min-width: 0; }
+  a { position: relative; isolation: isolate; overflow: hidden; flex: 1; display: flex; flex-direction: column; min-width: 0; padding: var(--s4); border-radius: var(--radius); background: var(--pg); color: var(--ci); text-decoration: none; transition: translate var(--t-hover) var(--ease-out), box-shadow var(--t-reveal) var(--ease-out), scale var(--t-press) var(--ease-press); }
+  a:active { scale: .985; }
+  .name { font-family: var(--font-display); font-weight: 800; font-stretch: 85%; font-size: clamp(1.9rem, 3.6vw + .8rem, 4.25rem); line-height: 1; }
+  :global(html:lang(te)) .name { font-size: clamp(1.25rem, 5.4vw, 3.5rem); font-stretch: 80%; line-height: 1.35; overflow-wrap: anywhere; }
+  .other { font-family: var(--font-telugu); font-weight: 600; font-size: var(--fs-lead); line-height: 1.5; margin-top: var(--s1); }
+  .uses { font-size: var(--fs-small); line-height: 1.45; margin-top: var(--s2); }
+  .art { position: relative; display: block; margin-top: auto; height: clamp(200px, 26vw, 360px); flex: none; }
+  .splash { position: absolute; inset: -4% -22% -24%; z-index: -1; background: #fff; opacity: .2; -webkit-mask: var(--mask) center / contain no-repeat; mask: var(--mask) center / contain no-repeat; scale: .9; transition: scale var(--t-art) var(--ease-out), rotate var(--t-art) var(--ease-out), opacity var(--t-art) var(--ease-out); }
+  .ph { position: absolute; inset: var(--s5) calc(var(--s4) * -1) calc(var(--s4) * -1); overflow: hidden; -webkit-mask: linear-gradient(transparent, #000 26%); mask: linear-gradient(transparent, #000 26%); }
+  .ph :global(picture) { display: contents; }
+  .ph :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; transition: scale var(--t-art) var(--ease-out); }
+  .art:has(.ph) .pk { inset: 30% 0 0 50%; }
+  .pk { position: absolute; inset: var(--s6) 6% var(--s1); transition: translate var(--t-hover) var(--ease-out), rotate var(--t-hover) var(--ease-out); }
+  @media (min-width: 900px) { a { padding: var(--s6); } .ph { inset-inline: calc(var(--s6) * -1); bottom: calc(var(--s6) * -1); } }
+  @media (hover: hover) { a:hover .ph :global(img) { scale: 1.07; } }
+  a.is-active .ph :global(img), a:focus-visible .ph :global(img) { scale: 1.07; }
+  @media (hover: hover) {
+    a:hover { translate: 0 -6px; box-shadow: var(--lift); }
+    a:hover .splash { scale: 1.12; rotate: 10deg; opacity: .32; }
+    a:hover .pk { translate: 0 -10px; rotate: -4deg; }
+  }
+  a.is-active, a:focus-visible { box-shadow: var(--lift); }
+  a.is-active .splash, a:focus-visible .splash { scale: 1.12; rotate: 10deg; opacity: .32; }
+  a.is-active .pk, a:focus-visible .pk { translate: 0 -10px; rotate: -4deg; }
+</style>

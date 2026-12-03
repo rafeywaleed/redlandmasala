@@ -1,0 +1,43 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHead from '../../../components/PageHead.astro';
+import CardGrid from '../../../components/CardGrid.astro';
+import Icon from '../../../components/Icon.astro';
+import { t, href, pick, langPaths, type Lang } from '../../../i18n';
+import { products, categories } from '../../../data/products';
+import { breadcrumbs } from '../../../lib/schema';
+
+export const getStaticPaths = () => langPaths();
+const { lang } = Astro.props as { lang: Lang };
+const s = t(lang);
+const L = <T,>(en: T, te: T) => pick(lang, en, te);
+const title = L('All spices and masalas', 'అన్ని మసాలాలు, పొడులు');
+---
+<Base lang={lang} path="/spices/" title={L('All Spices and Masalas | RedLand Masala', 'అన్ని మసాలాలు | RedLand')}
+  description={L(`Browse ${products.length} RedLand spice powders, masalas and ginger garlic pastes from Telangana. Search in English or Telugu.`, `తెలంగాణ నుంచి ${products.length} RedLand మసాలా పొడులు, పేస్ట్‌లు. ఇంగ్లీష్ లేదా తెలుగులో వెతకండి.`)}
+  schema={[breadcrumbs([[s.home, href(lang, '/')], [s.spices, href(lang, '/spices/')]])]}>
+  <PageHead lang={lang} title={title} crumbs={[[s.spices, '/spices/']]} intro={L('Single powders, kitchen blends and Kohir ginger garlic paste. Find one by its English, Hindi or Telugu name.', 'సింగిల్ పొడులు, మసాలా మిశ్రమాలు, కోహిర్ అల్లం వెల్లుల్లి పేస్ట్. ఇంగ్లీష్, హిందీ లేదా తెలుగు పేరుతో వెతకండి.')}>
+    <div class="tools">
+      <nav class="filters" aria-label={s.category}>
+        <a href={href(lang, '/spices/')} aria-current="page">{s.all}</a>
+        {categories.map((c) => <a href={href(lang, `/spices/${c.slug}/`)}>{L(c.name, c.nameTe)}</a>)}
+      </nav>
+      <label class="search"><Icon name="search" /><span class="sr-only">{s.search}</span><input type="search" data-search placeholder={s.search} autocomplete="off" /></label>
+    </div>
+  </PageHead>
+  <div class="wrap list">
+    <CardGrid items={products} lang={lang} level="h2" stagger={false} eager={4} />
+    <p class="lead empty" data-empty hidden role="status">{s.noResults}</p>
+  </div>
+</Base>
+<style>
+  .tools { display: flex; flex-wrap: wrap; gap: var(--s4); justify-content: space-between; align-items: center; margin-top: var(--s7); }
+  .filters { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .filters a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--s4); border: 1px solid color-mix(in oklab, var(--ink) 40%, transparent); border-radius: var(--pill); text-decoration: none; }
+  .filters a[aria-current] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .search { display: flex; align-items: center; gap: var(--s3); flex: 1 1 260px; max-width: 420px; border-bottom: 1px solid var(--ink); }
+  .search:focus-within { border-bottom: 2px solid var(--chilli); }
+  input { flex: 1; min-width: 0; min-height: 48px; border: 0; background: transparent; outline: none; font-size: 1rem; }
+  .list { padding-bottom: var(--section); }
+  .empty { padding-block: var(--s8); }
+</style>

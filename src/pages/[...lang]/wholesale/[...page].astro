@@ -1,0 +1,73 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../../../layouts/Base.astro';
+import PageHead from '../../../components/PageHead.astro';
+import Faq from '../../../components/Faq.astro';
+import EnquiryForm from '../../../components/EnquiryForm.astro';
+import Icon from '../../../components/Icon.astro';
+import { t, href, pick, type Lang } from '../../../i18n';
+import { wholesale, type Wpage } from '../../../data/wholesale';
+import { categories } from '../../../data/products';
+import { site } from '../../../config/site';
+import { wa } from '../../../lib/links';
+import { photo } from '../../../lib/images';
+import { breadcrumbs, faqPage, abs } from '../../../lib/schema';
+
+export const getStaticPaths = () => (['en', 'te'] as const).flatMap((l) => wholesale[l].map((w) => ({ params: { lang: l === 'te' ? 'te' : undefined, page: w.slug || undefined }, props: { lang: l, w } })));
+const { lang, w } = Astro.props as { lang: Lang; w: Wpage };
+const s = t(lang);
+const L = <T,>(en: T, te: T) => pick(lang, en, te);
+const path = w.slug ? `/wholesale/${w.slug}/` : '/wholesale/';
+const hub = wholesale[lang][0];
+const img = photo(w.photo);
+const crumbs: [string, string][] = w.slug ? [[s.wholesale, '/wholesale/'], [w.nav, path]] : [[s.wholesale, path]];
+const service = { '@type': 'Service', name: w.h1, serviceType: 'Wholesale supply of masala and spices', provider: { '@id': abs('/#org') }, areaServed: ['Telangana', 'Hyderabad'], url: abs(href(lang, path)) };
+---
+<Base lang={lang} path={path} title={w.title} description={w.meta} waText={s.waWholesale}
+  schema={[breadcrumbs([[s.home, href(lang, '/')], ...crumbs.map(([n, p]) => [n, href(lang, p)] as [string, string])]), service, faqPage(w.faq)]}>
+  <PageHead lang={lang} title={w.h1} intro={w.intro} crumbs={crumbs} pigment={w.pigment} bloom={3}>
+    <div class="actions top">
+      <a class="btn btn-leaf" href={wa(s.waWholesale)} data-ev="whatsapp_click"><Icon name="whatsapp" />{site.whatsapp.display}</a>
+      <a class="btn btn-primary" href="#enquiry">{L('Send an enquiry', 'విచారణ పంపండి')}</a>
+      <a class="btn btn-line" href={`tel:${site.phones[0].tel}`} data-ev="call_click"><Icon name="phone" />{s.call}</a>
+    </div>
+  </PageHead>
+  {img && <div class="wrap"><div class="hero-shot" data-brush><Picture src={img} alt={w.h1} formats={['avif']} widths={[480, 900, 1440]} sizes="100vw" loading="eager" fetchpriority="high" /></div></div>}
+  <nav class="wrap subnav" aria-label={`${s.wholesale}: ${s.menu}`}>
+    {wholesale[lang].map((x) => <a href={href(lang, x.slug ? `/wholesale/${x.slug}/` : '/wholesale/')} aria-current={x.slug === w.slug ? 'page' : undefined}>{x.nav}</a>)}
+  </nav>
+  <div class="wrap blocks">
+    {w.blocks.map((b) => (
+      <section class="block grid12" data-reveal>
+        <h2>{b.h}</h2>
+        <div class="prose">{b.p.map((x) => <p>{x}</p>)}{b.list && <ul class="ticks">{b.list.map((x) => <li>{x}</li>)}</ul>}</div>
+      </section>
+    ))}
+    <section class="block grid12">
+      <h2>{L('Browse the products', 'ఉత్పత్తులు చూడండి')}</h2>
+      <ul class="links">{categories.map((c) => <li><a data-center href={href(lang, `/spices/${c.slug}/`)} style={`--pg:${c.pigment}`}>{L(c.name, c.nameTe)}</a></li>)}{w.slug && <li><a data-center href={href(lang, '/wholesale/')} style="--pg:#A63A20">{hub.nav}</a></li>}</ul>
+    </section>
+    <section class="block grid12"><h2>{s.faq}</h2><div><Faq items={w.faq} /></div></section>
+  </div>
+  <EnquiryForm lang={lang} />
+</Base>
+<style>
+  .top { margin-top: var(--s7); }
+  .hero-shot { aspect-ratio: 16 / 7; overflow: hidden; border-radius: var(--radius); }
+  @media (max-width: 639px) { .hero-shot { aspect-ratio: 4 / 3; } }
+  .hero-shot :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .subnav { display: flex; flex-wrap: wrap; gap: var(--s2); padding-top: var(--s6); }
+  .subnav a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--s4); border: 1px solid color-mix(in oklab, var(--ink) 40%, transparent); border-radius: var(--pill); text-decoration: none; }
+  .subnav a[aria-current] { background: var(--ink); color: var(--paper); }
+  .blocks { padding-block: var(--s7) var(--section); }
+  .block { padding-block: var(--s7); border-bottom: 1px solid var(--rule); }
+  .block h2 { font-size: clamp(1.6rem, 1.6vw + 1.1rem, 2.5rem); }
+  @media (min-width: 1024px) { .block > :first-child { grid-column: 1 / 6; } .block > :last-child { grid-column: 6 / -1; } }
+  .ticks { list-style: none; padding-left: 0 !important; gap: 0 !important; border-top: 1px solid var(--rule); }
+  .ticks li { padding-block: var(--s3); border-bottom: 1px solid var(--rule); }
+  .links { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--s2); }
+  .links a { display: flex; align-items: flex-end; min-height: 96px; padding: var(--s4); text-decoration: none; font-family: var(--font-display); font-size: var(--fs-h3); border-radius: var(--radius); background: linear-gradient(color-mix(in oklab, var(--pg) 22%, var(--paper)) 0 0) var(--paper-2); box-shadow: inset 0 -4px 0 var(--pg); transition: box-shadow var(--t-reveal) var(--ease-out); }
+  :global(html:lang(te)) .links a { font-family: var(--font-telugu); }
+  @media (hover: hover) { .links a:hover { box-shadow: inset 0 -16px 0 var(--pg); } }
+  .links a.is-active { box-shadow: inset 0 -16px 0 var(--pg); }
+</style>

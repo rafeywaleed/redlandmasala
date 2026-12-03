@@ -1,0 +1,62 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Icon from '../../components/Icon.astro';
+import EnquiryForm from '../../components/EnquiryForm.astro';
+import { t, href, pick, langPaths, type Lang } from '../../i18n';
+import { site } from '../../config/site';
+import { wa, mailto } from '../../lib/links';
+import { breadcrumbs, places } from '../../lib/schema';
+
+export const getStaticPaths = () => langPaths();
+const { lang } = Astro.props as { lang: Lang };
+const s = t(lang);
+const L = <T,>(en: T, te: T) => pick(lang, en, te);
+const socials = [['instagram', 'Instagram', site.social.instagram], ['facebook', 'Facebook', site.social.facebook], ['youtube', 'YouTube', site.social.youtube], ['x', 'X', site.social.x]] as const;
+---
+<Base lang={lang} path="/contact/" title={L('Contact RedLand Masala, Kohir and Hyderabad', 'RedLand సంప్రదించండి: కోహిర్, హైదరాబాద్')}
+  description={L(`Call or WhatsApp ${site.whatsapp.display}, email ${site.email}, or visit Kohir or Begum Bazaar, Hyderabad.`, `${site.whatsapp.display} కు కాల్ లేదా వాట్సాప్ చేయండి, లేదా కోహిర్, బేగం బజార్ సందర్శించండి.`)}
+  schema={[breadcrumbs([[s.home, href(lang, '/')], [s.contact, href(lang, '/contact/')]]), places()]}>
+  <PageHead lang={lang} crumbs={[[s.contact, '/contact/']]} title={L('Talk to us', 'మాతో మాట్లాడండి')} intro={L('Orders, wholesale, or a question about a masala.', 'ఆర్డర్లు, హోల్‌సేల్, లేదా మసాలా గురించి ప్రశ్న.')} pigment="#3E5A2B">
+    <div class="actions top">
+      <a class="btn btn-leaf" href={wa(s.waGeneral)} data-ev="whatsapp_click"><Icon name="whatsapp" />{s.whatsapp} {site.whatsapp.display}</a>
+      <a class="btn btn-primary" href={`tel:${site.phones[0].tel}`} data-ev="call_click"><Icon name="phone" />{s.call}</a>
+      <a class="btn btn-line" href={mailto(site.name)} data-ev="email_click"><Icon name="mail" />{s.email}</a>
+    </div>
+  </PageHead>
+  <div class="wrap section grid12">
+    <dl class="list">
+      <div><dt>{L('Phone', 'ఫోన్')}</dt><dd>{site.phones.map((p) => <a href={`tel:${p.tel}`} data-ev="call_click">{p.display}</a>)}</dd></div>
+      <div><dt>{s.whatsapp}</dt><dd><a href={wa(s.waGeneral)} data-ev="whatsapp_click">{site.whatsapp.display}</a></dd></div>
+      <div><dt>{s.email}</dt><dd><a href={`mailto:${site.email}`} data-ev="email_click">{site.email}</a></dd></div>
+      <div><dt>{s.follow}</dt><dd class="soc">{socials.map(([i, n, u]) => <a href={u} target="_blank" rel="noopener me"><Icon name={i} />{n}</a>)}</dd></div>
+    </dl>
+    <div class="addr">
+      {[[s.headOffice, site.offices.kohir, '#A63A20', 3], [s.depot, site.offices.hyderabad, '#E3A21A', 1]].map(([n, o, c, i]: any) => (
+        <a class="map" data-center href={o.map} target="_blank" rel="noopener" style={`--pg:${c};--mask:url(/art/bloom-${i}.webp)`}>
+          <span class="blot" aria-hidden="true"></span><Icon name="pin" size={32} />
+          <h2>{n}</h2><p>{site.legalName}<br />{o.street}<br />{o.district}, {o.region} {o.postal}</p><span class="go">{s.openMaps}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+  <EnquiryForm lang={lang} />
+</Base>
+<style>
+  .top { margin-top: var(--s7); }
+  .list { border-top: 1px solid var(--ink); align-content: start; }
+  .list > div { display: grid; gap: var(--s2); padding-block: var(--s5); border-bottom: 1px solid var(--rule); }
+  .list dt { font-size: var(--fs-small); color: var(--ink-muted); }
+  .list dd { display: grid; }
+  .list dd a { display: inline-flex; align-items: center; gap: var(--s3); min-height: 44px; font-family: var(--font-display); font-size: var(--fs-h3); text-decoration: none; overflow-wrap: anywhere; font-variant-numeric: lining-nums tabular-nums; }
+  .list dd.soc { display: flex; flex-wrap: wrap; column-gap: var(--s6); }
+  .list dd.soc a { font-family: var(--font-body); font-size: var(--fs-body); }
+  .addr { display: grid; gap: var(--s4); align-content: start; }
+  .map { position: relative; isolation: isolate; overflow: hidden; display: grid; gap: var(--s3); padding: var(--s6) var(--s5); border: 1px solid var(--rule); border-radius: var(--radius); text-decoration: none; }
+  .map h2 { font-size: var(--fs-h3); }
+  .blot { position: absolute; z-index: -1; width: 340px; height: 340px; right: -100px; bottom: -130px; background: var(--pg); -webkit-mask: var(--mask) center / contain no-repeat; mask: var(--mask) center / contain no-repeat; opacity: .25; scale: .85; transition: scale var(--t-art) var(--ease-out), opacity var(--t-art) var(--ease-out); }
+  .go { color: var(--laterite); font-weight: 500; text-decoration: underline; text-underline-offset: 5px; }
+  @media (hover: hover) { .map:hover .blot { scale: 1.2; opacity: .45; } }
+  .map.is-active .blot { scale: 1.2; opacity: .45; }
+  @media (min-width: 1024px) { .list { grid-column: 1 / 7; } .addr { grid-column: 8 / -1; } }
+</style>

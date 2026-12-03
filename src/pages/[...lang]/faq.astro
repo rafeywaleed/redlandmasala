@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Faq from '../../components/Faq.astro';
+import { t, href, pick, langPaths, type Lang } from '../../i18n';
+import { site } from '../../config/site';
+import { breadcrumbs, faqPage } from '../../lib/schema';
+
+export const getStaticPaths = () => langPaths();
+const { lang } = Astro.props as { lang: Lang };
+const s = t(lang);
+const w = site.whatsapp.display;
+const qa: [string, string][] = pick(lang, [
+  ['Who makes RedLand masala?', 'Deccan Food Products, Kohir, Sangareddy district, Telangana, since 1994.'],
+  ['How do I order?', `Message us on WhatsApp at ${w}, call us, or buy the listed products on Flipkart.`],
+  ['How many products do you make?', 'More than 133 masala variants across pure powders and blends. This site shows the main ones.'],
+  ['Why are there no prices on the website?', 'Prices depend on pack, quantity and where you buy. Flipkart shows online prices. For anything else, ask us.'],
+  ['Do you supply wholesale?', 'Yes, to shops, distributors, hotels, caterers and institutions.'],
+  ['How should I store masala?', 'Keep it in an airtight container in a cool, dry place.'],
+  ['Are you FSSAI licensed?', `Yes, licence number ${site.fssai}.`],
+  ['Where can I buy in Hyderabad?', `At our sale depot, ${site.offices.hyderabad.street}, Hyderabad ${site.offices.hyderabad.postal}.`],
+  ['Do you have a Telugu website?', 'Yes. Use the language button at the top of any page.'],
+], [
+  ['RedLand మసాలా ఎవరు తయారు చేస్తారు?', 'సంగారెడ్డి జిల్లా కోహిర్‌లోని డెక్కన్ ఫుడ్ ప్రొడక్ట్స్, 1994 నుంచి.'],
+  ['ఆర్డర్ ఎలా?', `${w} కు వాట్సాప్ లేదా కాల్ చేయండి, లేదా ఫ్లిప్‌కార్ట్‌లో కొనండి.`],
+  ['ఎన్ని ఉత్పత్తులు ఉన్నాయి?', '133 కు పైగా మసాలా రకాలు. ఈ సైట్‌లో ముఖ్యమైనవి ఉన్నాయి.'],
+  ['సైట్‌లో ధరలు ఎందుకు లేవు?', 'ధర ప్యాక్, పరిమాణం, కొనే చోటును బట్టి మారుతుంది. ఫ్లిప్‌కార్ట్‌లో ఆన్‌లైన్ ధరలు ఉంటాయి.'],
+  ['హోల్‌సేల్ ఉందా?', 'అవును, దుకాణాలు, డిస్ట్రిబ్యూటర్లు, హోటళ్లు, క్యాటరర్లకు.'],
+  ['మసాలా ఎలా నిల్వ చేయాలి?', 'గాలి చొరబడని డబ్బాలో చల్లని, పొడి చోట.'],
+  ['FSSAI లైసెన్స్ ఉందా?', `అవును, ${site.fssai}.`],
+  ['హైదరాబాద్‌లో ఎక్కడ కొనాలి?', `మా సేల్ డిపో: ${site.offices.hyderabad.street}, హైదరాబాద్ ${site.offices.hyderabad.postal}.`],
+]);
+---
+<Base lang={lang} path="/faq/" title={pick(lang, 'Questions About RedLand Masala', 'RedLand మసాలా ప్రశ్నలు')} description={pick(lang, 'Ordering, wholesale, storage and where to buy RedLand masala.', 'ఆర్డర్, హోల్‌సేల్, నిల్వ, ఎక్కడ కొనాలి.')}
+  schema={[breadcrumbs([[s.home, href(lang, '/')], [s.faq, href(lang, '/faq/')]]), faqPage(qa)]}>
+  <PageHead lang={lang} crumbs={[[s.faq, '/faq/']]} title={s.faq} />
+  <div class="wrap grid12 body"><div class="q"><Faq items={qa} level="h2" /></div></div>
+</Base>
+<style>.body { padding-bottom: var(--section); } @media (min-width: 1024px) { .q { grid-column: 1 / 9; } }</style>

@@ -1,0 +1,82 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { t, href, pick, langPaths, type Lang } from '../../i18n';
+import { site } from '../../config/site';
+import { photo } from '../../lib/images';
+import { breadcrumbs, places } from '../../lib/schema';
+
+export const getStaticPaths = () => langPaths();
+const { lang } = Astro.props as { lang: Lang };
+const s = t(lang);
+const L = <T,>(en: T, te: T) => pick(lang, en, te);
+const rows = [
+  { img: 'ginger-cut', h: L('Kohir ginger', 'కోహిర్ అల్లం'), p: L('Kohir is known for its ginger. Our ginger garlic paste is made there, from ginger, garlic, salt and acetic acid.', 'కోహిర్ అల్లానికి పేరు. మా అల్లం వెల్లుల్లి పేస్ట్ అక్కడే అల్లం, వెల్లుల్లి, ఉప్పు, అసిటిక్ ఆమ్లంతో తయారవుతుంది.') },
+  { img: 'grind', h: L('Ground into blends', 'మిశ్రమాలుగా నూరి'), p: L(`Single spices become powders, and powders become blends. Today the range runs to ${site.variants} variants.`, `ఒక్కో దినుసు పొడిగా, పొడులు మిశ్రమాలుగా మారతాయి. ఇప్పుడు ${site.variants} రకాలు ఉన్నాయి.`) },
+  { img: 'curry', h: L('Cooked at home and in hotels', 'ఇళ్లలో, హోటళ్లలో'), p: L('The same range is packed in sachets for daily buying and in large tubs for kitchens that cook for hundreds.', 'రోజువారీ కొనుగోలుకు సాషేలు, వందలమందికి వండే వంటశాలలకు పెద్ద టబ్‌లు.') },
+];
+const promise = L(
+  [['Quality', 'We focus on sourcing, checking and packing carefully.'], ['Supply', 'Shops and kitchens depend on stock arriving when it is expected.'], ['Straight talk', 'Call or message us. A person from the company answers.']],
+  [['నాణ్యత', 'సేకరణ, పరిశీలన, ప్యాకింగ్‌పై శ్రద్ధ.'], ['సరఫరా', 'దుకాణాలు, వంటశాలలు సమయానికి సరుకుపై ఆధారపడతాయి.'], ['సూటి మాట', 'కాల్ లేదా సందేశం పంపండి. సంస్థ నుంచే సమాధానం.']],
+);
+const art = photo('story-earth');
+---
+<Base lang={lang} path="/our-story/" title={L('Our Story Since 1994 | RedLand Masala', 'మా కథ, 1994 నుంచి | RedLand')}
+  description={L('Deccan Food Products, Kohir, Telangana. Making RedLand masalas and ginger garlic paste since 1994.', 'కోహిర్, తెలంగాణ డెక్కన్ ఫుడ్ ప్రొడక్ట్స్. 1994 నుంచి RedLand మసాలాలు, పేస్ట్.')}
+  schema={[breadcrumbs([[s.home, href(lang, '/')], [s.story, href(lang, '/our-story/')]]), places()]}>
+  <PageHead lang={lang} crumbs={[[s.story, '/our-story/']]} pigment="#A63A20" bloom={4} title={L('Spice from the red land, since 1994', 'ఎర్ర నేల నుంచి మసాలా, 1994 నుంచి')} intro={L('RedLand is the masala brand of Deccan Food Products, a family business in Kohir, Sangareddy district.', 'RedLand సంగారెడ్డి జిల్లా కోహిర్‌లోని డెక్కన్ ఫుడ్ ప్రొడక్ట్స్ మసాలా బ్రాండ్.')} />
+  <div class="wrap">
+    <figure class="earth" data-brush>
+      {art ? <Picture src={art} alt="" formats={['avif']} widths={[600, 1200, 1800]} sizes="100vw" /> : <div class="paint" role="img" aria-label={L('Brush painting of red earth', 'ఎర్ర నేల చిత్రం')}><span class="a"></span><span class="b"></span><span class="c"></span><span class="d"></span><span class="e"></span></div>}
+    </figure>
+  </div>
+  <section class="section"><div class="wrap grid12"><p class="ink" data-ink>{L('The name points to the red soil of the Deccan, and the work has stayed close to it: spices, ground and blended in Telangana, for people who cook every day.', 'ఈ పేరు దక్కన్ ఎర్ర నేలను సూచిస్తుంది. పని కూడా దానికి దగ్గరగానే ఉంది: ప్రతిరోజూ వండేవారి కోసం తెలంగాణలో నూరి, కలిపిన మసాలాలు.')}</p></div></section>
+  <div class="wrap rows">
+    {rows.map((r) => {
+      const img = photo(r.img);
+      return <section class="row grid12">
+        {img && <div class="pic" data-brush><Picture src={img} alt={r.h} formats={['avif']} widths={[480, 800, 1200]} sizes="(max-width: 1023px) 100vw, 58vw" /></div>}
+        <div class="txt" data-reveal><h2>{r.h}</h2><p class="lead muted">{r.p}</p></div>
+      </section>;
+    })}
+  </div>
+  <section class="section dark">
+    <div class="wrap">
+      <h2>{L('What we hold ourselves to', 'మేము పాటించేవి')}</h2>
+      <dl class="promise" data-stagger>{promise.map(([h, p]) => <div><dt>{h}</dt><dd class="muted">{p}</dd></div>)}</dl>
+      <dl class="legal">
+        <div><dt class="muted small">{s.fssai}</dt><dd>{site.fssai}</dd></div>
+        <div><dt class="muted small">{s.gstin}</dt><dd>{site.gstin}</dd></div>
+        <div><dt class="muted small">{L('Established', 'స్థాపన')}</dt><dd>{site.since}</dd></div>
+      </dl>
+      <div class="actions"><a class="btn btn-primary" href={href(lang, '/spices/')}>{s.explore}</a><a class="btn btn-line" href={href(lang, '/contact/')}>{s.contact}</a></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .earth { aspect-ratio: 21 / 9; position: relative; overflow: clip; }
+  @media (max-width: 639px) { .earth { aspect-ratio: 4 / 5; } }
+  .earth :global(img) { width: 100%; height: 100%; object-fit: cover; scale: 1.07; }
+  .paint { position: absolute; inset: 0; }
+  .paint span { position: absolute; -webkit-mask: var(--m) center / 100% 100% no-repeat; mask: var(--m) center / 100% 100% no-repeat; }
+  .paint .a { inset: -20% -4% 20% 40%; background: #E3A21A; opacity: .5; --m: url(/art/bloom-2.webp); }
+  .paint .b { inset: 28% -2% -4% -4%; background: #A63A20; --m: url(/art/edge.webp); }
+  .paint .c { inset: 40% -10% -30% 25%; background: #7A2E1C; opacity: .85; --m: url(/art/bloom-3.webp); }
+  .paint .d { inset: 56% 20% -12% -16%; background: #8C2F19; --m: url(/art/bloom-1.webp); }
+  .paint .e { inset: 36% 12% 52% 6%; background: #3E5A2B; --m: url(/art/brush-2.webp); }
+  .ink { grid-column: 1 / -1; font-family: var(--font-display); font-size: var(--fs-h2); line-height: 1.2; max-width: 26ch; }
+  :global(html:lang(te)) .ink { font-family: var(--font-telugu); line-height: 1.5; }
+  .rows { display: grid; gap: var(--section); padding-bottom: var(--section); }
+  .row { align-items: center; }
+  .pic :global(img) { width: 100%; height: auto; border-radius: var(--radius); }
+  .txt { display: grid; gap: var(--s5); }
+  @media (min-width: 1024px) { .pic { grid-column: 1 / 8; grid-row: 1; } .txt { grid-column: 9 / -1; grid-row: 1; } .row:nth-child(even) .pic { grid-column: 6 / -1; } .row:nth-child(even) .txt { grid-column: 1 / 5; } }
+  .promise { display: grid; margin-block: var(--s7); border-top: 1px solid color-mix(in oklab, var(--paper) 18%, transparent); }
+  .promise div { display: grid; gap: var(--s2); padding-block: var(--s5); border-bottom: 1px solid color-mix(in oklab, var(--paper) 18%, transparent); }
+  .promise dt { font-family: var(--font-display); font-size: var(--fs-h3); }
+  :global(html:lang(te)) .promise dt { font-family: var(--font-telugu); }
+  @media (min-width: 800px) { .promise div { grid-template-columns: 1fr 2fr; align-items: baseline; } }
+  .legal { display: flex; flex-wrap: wrap; gap: var(--s6) var(--s8); margin-bottom: var(--s7); }
+  .legal dd { font-family: var(--font-display); font-size: var(--fs-h3); font-variant-numeric: tabular-nums lining-nums; }
+</style>

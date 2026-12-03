@@ -1,0 +1,14 @@
+---
+import p from '../assets/brand/paths.json';
+---
+<svg class="logo" viewBox={p.viewBox} role="img" aria-label="RedLand">
+  <path class="logo-box" fill-rule="evenodd" d={p.green} />
+  <path class="logo-ink" fill-rule="evenodd" d={p.dark} />
+  <g class="logo-reg" fill="none" stroke-width="9"><circle cx="1438" cy="62" r="46" /><path d="M1422 90V35h20q16 0 16 14t-16 14h-20m20 0 18 27" /></g>
+</svg>
+<style>
+  .logo { width: 100%; height: auto; }
+  .logo-box { fill: var(--logo-box, #5c8a3a); }
+  .logo-ink { fill: var(--logo-ink, currentColor); }
+  .logo-reg { stroke: var(--logo-ink, currentColor); }
+</style>
