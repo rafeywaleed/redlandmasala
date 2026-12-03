@@ -124,14 +124,14 @@ function hero() {
     timer = window.setTimeout(() => { show(at + 1); run(); }, 4500);
     window.setTimeout(() => warm(at + 1), 2200);
   };
-  const stopAuto = () => { auto = false; pause.setAttribute('aria-pressed', 'true'); run(); };
-  chips.forEach((c, n) => on(c, 'click', () => { show(n); stopAuto(); }));
+  // a tap or swipe restarts the clock; only the pause button stops the slideshow
+  chips.forEach((c, n) => on(c, 'click', () => { show(n); run(); }));
   on(pause, 'click', () => { auto = !auto; pause.setAttribute('aria-pressed', String(!auto)); run(); });
   if (!auto) pause.setAttribute('aria-pressed', 'true');
   const stage = root.querySelector<HTMLElement>('[data-stage]')!;
   let x0: number | null = null, swiped = false;
   on(stage, 'pointerdown', (e: PointerEvent) => { x0 = e.clientX; swiped = false; });
-  on(stage, 'pointerup', (e: PointerEvent) => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { swiped = true; show(at + (dx < 0 ? 1 : -1)); stopAuto(); } });
+  on(stage, 'pointerup', (e: PointerEvent) => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { swiped = true; show(at + (dx < 0 ? 1 : -1)); run(); } });
   on(stage, 'click', (e: Event) => { if (swiped) e.preventDefault(); }, { capture: true });
   on(stage, 'dragstart', (e: Event) => e.preventDefault());
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }, { threshold: 0.35 });

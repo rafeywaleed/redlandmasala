@@ -9,7 +9,7 @@ const root = process.cwd(), out = path.join(root, 'public', 'prototypes');
 const versions = [
   { id: 'a', commit: '3dc300d', name: 'A. Video', note: 'The first version: your video footage, serif headline, earthy colours.' },
   { id: 'b', commit: 'e94bde1', name: 'B. Red line-up', note: 'Solid red, five packs in a row, ginger garlic paste among them.' },
-  { id: 'c', commit: null, name: 'C. Spice stage', note: 'One product at a time on red stone, ginger garlic paste first. Swipe or tap a name.' },
+  { id: 'c', commit: null, name: 'C. Spice stage', note: 'One product at a time on red stone, ginger garlic paste first. Moves on by itself; swipe or tap a name.' },
 ];
 
 function snapshot(dist, id) {
