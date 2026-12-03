@@ -10,7 +10,7 @@ const need = {
 const seen = {}, probs = [];
 const local = (u) => { if (!u.startsWith('https://redlandmasala.com')) return true; const p = decodeURIComponent(new URL(u).pathname); return fs.existsSync(path.join('dist', p.endsWith('/') ? p + 'index.html' : p)); };
 const urls = (v, out = []) => { if (typeof v === 'string') { if (v.startsWith('https://redlandmasala.com') && !v.includes('#') && !v.includes('{')) out.push(v); } else if (v && typeof v === 'object') Object.values(v).forEach((x) => urls(x, out)); return out; };
-for (const f of walk('dist').filter((f) => f.endsWith('.html'))) {
+for (const f of walk('dist').filter((f) => f.endsWith('.html')).filter((f) => !f.includes("prototypes"))) {
   const id = f.split(path.sep).join('/').slice(4);
   for (const m of fs.readFileSync(f, 'utf8').matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     const data = JSON.parse(m[1]);

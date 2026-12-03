@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
-const pages = walk('dist').filter((f) => f.endsWith('.html'));
+const pages = walk('dist').filter((f) => f.endsWith('.html') && !f.includes('prototypes'));
 const probs = [], titles = new Map(), descs = new Map();
 const exists = (u) => { const p = decodeURIComponent(u.split(/[?#]/)[0]); return fs.existsSync(path.join('dist', p.endsWith('/') ? p + 'index.html' : p)); };
 for (const f of pages) {

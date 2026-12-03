@@ -100,6 +100,46 @@ function scrollMotion() {
   });
 }
 
+/* home hero: one spice at a time; chips, swipe, pause */
+function hero() {
+  const root = document.querySelector<HTMLElement>('[data-hero]');
+  if (!root) return;
+  const slides = $('[data-slide]', root), chips = $<HTMLButtonElement>('[data-chip]', root), rail = root.querySelector<HTMLElement>('[data-chips]')!;
+  const pause = root.querySelector<HTMLButtonElement>('[data-pause]')!;
+  let at = 0, timer = 0, auto = !reduced(), visible = true;
+  const warm = (i: number) => { const s = slides[(i + slides.length) % slides.length]; s.classList.add('seen'); };
+  const show = (i: number) => {
+    at = (i + slides.length) % slides.length;
+    warm(at);
+    void slides[at].offsetWidth;
+    slides.forEach((s, n) => s.classList.toggle('on', n === at));
+    chips.forEach((c, n) => c.setAttribute('aria-pressed', String(n === at)));
+    rail.scrollTo({ left: chips[at].offsetLeft - rail.offsetLeft - (rail.clientWidth - chips[at].offsetWidth) / 2, behavior: reduced() ? 'auto' : 'smooth' });
+  };
+  const run = () => {
+    clearTimeout(timer);
+    const going = auto && visible && !document.hidden;
+    root.classList.remove('is-auto'); void root.offsetWidth; root.classList.toggle('is-auto', going);
+    if (!going) return;
+    timer = window.setTimeout(() => { show(at + 1); run(); }, 4500);
+    window.setTimeout(() => warm(at + 1), 2200);
+  };
+  const stopAuto = () => { auto = false; pause.setAttribute('aria-pressed', 'true'); run(); };
+  chips.forEach((c, n) => on(c, 'click', () => { show(n); stopAuto(); }));
+  on(pause, 'click', () => { auto = !auto; pause.setAttribute('aria-pressed', String(!auto)); run(); });
+  if (!auto) pause.setAttribute('aria-pressed', 'true');
+  const stage = root.querySelector<HTMLElement>('[data-stage]')!;
+  let x0: number | null = null, swiped = false;
+  on(stage, 'pointerdown', (e: PointerEvent) => { x0 = e.clientX; swiped = false; });
+  on(stage, 'pointerup', (e: PointerEvent) => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { swiped = true; show(at + (dx < 0 ? 1 : -1)); stopAuto(); } });
+  on(stage, 'click', (e: Event) => { if (swiped) e.preventDefault(); }, { capture: true });
+  on(stage, 'dragstart', (e: Event) => e.preventDefault());
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }, { threshold: 0.35 });
+  io.observe(root);
+  on(document, 'visibilitychange', run);
+  cleanups.push(() => { clearTimeout(timer); io.disconnect(); });
+}
+
 function media() {
   const saveData = (navigator as any).connection?.saveData;
   $<HTMLVideoElement>('video[data-loop]').forEach((v) => {
@@ -203,7 +243,7 @@ function start() {
   const later = () => ctx?.add(() => scrollMotion());
   const id = 'requestIdleCallback' in window ? requestIdleCallback(later, { timeout: 1200 }) : window.setTimeout(later, 300);
   cleanups.push(() => ('cancelIdleCallback' in window ? cancelIdleCallback(id) : clearTimeout(id)));
-  menu(); centerActive(); media(); catalogue(); sizes(); form(); analytics();
+  menu(); centerActive(); hero(); media(); catalogue(); sizes(); form(); analytics();
   document.fonts.ready.then(() => ScrollTrigger.refresh());
 }
 function stop() {

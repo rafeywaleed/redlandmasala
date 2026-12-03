@@ -1,6 +1,8 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
+import Pack from './Pack.astro';
+import { categories, bySlug, inCategory } from '../data/products';
 import { t, href, type Lang } from '../i18n';
 import { site } from '../config/site';
 import { wa, mailto } from '../lib/links';
@@ -9,6 +11,7 @@ const { lang, path, overDark } = Astro.props;
 const s = t(lang);
 const nav = [['/spices/', s.spices], ['/wholesale/', s.wholesale], ['/our-story/', s.story], ['/kitchen/', s.kitchen], ['/where-to-buy/', s.buy], ['/contact/', s.contact]];
 const other: Lang = lang === 'en' ? 'te' : 'en';
+const te = lang === 'te';
 ---
 <header class:list={['site-head', { 'over-dark': overDark }]} data-header>
   <div class="wrap bar">
@@ -23,16 +26,35 @@ const other: Lang = lang === 'en' ? 'te' : 'en';
     </div>
   </div>
 </header>
-<div class="menu dark" id="menu" role="dialog" aria-modal="true" aria-label={s.menu} data-menu hidden>
-  <div class="wrap menu-top"><span class="brand" style="--logo-box:#8fbb68"><Logo /></span><button type="button" class="menu-close" data-menu-close>{s.close}</button></div>
-  <nav class="wrap menu-nav" aria-label={s.menu}>
-    {nav.map(([p, label], i) => <a href={href(lang, p)} style={`--i:${i}`}>{label}</a>)}
-    <a href={href(other, path)} lang={other} style={`--i:${nav.length}`} data-lang={other}>{other === 'te' ? 'తెలుగు' : 'English'}</a>
-  </nav>
-  <div class="wrap menu-foot actions">
-    <a class="btn btn-leaf" href={wa(s.waGeneral)} data-ev="whatsapp_click"><Icon name="whatsapp" />{site.whatsapp.display}</a>
-    <a class="btn btn-line" href={`tel:${site.phones[0].tel}`} data-ev="call_click"><Icon name="phone" />{s.call}</a>
-    <a class="btn btn-line" href={mailto(site.name)} data-ev="email_click"><Icon name="mail" />{s.email}</a>
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label={s.menu} data-menu hidden>
+  <div class="menu-top">
+    <a class="brand" href={href(lang, '/')}><Logo /></a>
+    <div class="seg" role="group" aria-label="Language">
+      <a href={href('en', path)} lang="en" aria-current={!te ? 'true' : undefined} data-lang="en">EN</a>
+      <a href={href('te', path)} lang="te" aria-current={te ? 'true' : undefined} data-lang="te">తెలుగు</a>
+    </div>
+    <button type="button" class="menu-close" data-menu-close><span aria-hidden="true"></span><span class="sr-only">{s.close}</span></button>
+  </div>
+  <div class="menu-body">
+    <form class="menu-search" action={href(lang, '/spices/')} role="search" style="--i:0">
+      <Icon name="search" /><label class="sr-only" for="menu-q">{s.search}</label><input id="menu-q" type="search" name="q" placeholder={s.search} enterkeyhint="search" />
+    </form>
+    <ul class="tiles">
+      {categories.map((c, i) => (
+        <li style={`--i:${i + 1}`}><a href={href(lang, `/spices/${c.slug}/`)} style={`--pg:${c.pigment}`}>
+          <span class="tn">{te ? c.nameTe : c.name}</span><span class="tc">{inCategory(c.slug).length} {te ? 'ఉత్పత్తులు' : 'products'}</span>
+          <span class="tp" aria-hidden="true"><Pack product={bySlug(c.cover[1])} lang={lang} sizes="90px" widths={[200]} /></span>
+        </a></li>
+      ))}
+    </ul>
+    <nav class="menu-nav" aria-label={s.menu}>
+      {nav.map(([p, label], i) => <a href={href(lang, p)} style={`--i:${i + 4}`} aria-current={path.startsWith(p) ? 'page' : undefined}><span>{label}</span><i aria-hidden="true"></i></a>)}
+    </nav>
+  </div>
+  <div class="menu-foot">
+    <a class="btn btn-leaf big" href={wa(s.waGeneral)} data-ev="whatsapp_click"><Icon name="whatsapp" />{s.orderWa}</a>
+    <a class="round" href={`tel:${site.phones[0].tel}`} data-ev="call_click" aria-label={`${s.call} ${site.phones[0].display}`}><Icon name="phone" /></a>
+    <a class="round" href={mailto(site.name)} data-ev="email_click" aria-label={s.email}><Icon name="mail" /></a>
   </div>
 </div>
 <style>
@@ -55,13 +77,41 @@ const other: Lang = lang === 'en' ? 'te' : 'en';
   .burger span:not(.sr-only) { width: 24px; height: 1.5px; background: currentColor; }
   @media (min-width: 640px) { .head-wa { display: inline-flex; } .brand { width: 124px; } }
   @media (min-width: 1100px) { .nav { display: flex; } .burger { display: none; } }
-  .menu { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(var(--s6) + env(safe-area-inset-bottom)); }
+  .menu { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); }
   .menu[hidden] { display: none; }
-  .menu-top { display: flex; justify-content: space-between; align-items: center; min-height: var(--header); }
-  .menu-close { min-height: 44px; padding-inline: var(--s4); border: 1px solid color-mix(in oklab, var(--paper) 30%, transparent); border-radius: var(--radius); }
-  .menu-nav { display: flex; flex-direction: column; margin-block: auto; padding-block: var(--s5); }
-  .menu-nav a { font-family: var(--font-display); font-size: clamp(1.9rem, 8vw, 3rem); line-height: 1.1; text-decoration: none; padding-block: var(--s2); border-bottom: 1px solid color-mix(in oklab, var(--paper) 12%, transparent); animation: menu-in var(--t-reveal) var(--ease-out) both; animation-delay: calc(var(--i) * 50ms + 60ms); }
-  .menu-nav a[lang="te"] { font-family: var(--font-telugu); }
-  :global(html:lang(te)) .menu-nav a:not([lang="en"]) { font-family: var(--font-telugu); }
-  @keyframes menu-in { from { opacity: 0; translate: 0 18px; } }
+  .menu-top { display: flex; align-items: center; gap: var(--s3); height: var(--header); flex: none; padding-inline: var(--gutter); border-bottom: 1px solid var(--rule); }
+  .menu-top .brand { margin-right: auto; width: 100px; }
+  .seg { display: flex; padding: 3px; border-radius: var(--pill); background: var(--paper-2); }
+  .seg a { min-height: 38px; min-width: 48px; display: grid; place-content: center; padding-inline: var(--s3); border-radius: var(--pill); text-decoration: none; font-size: var(--fs-small); font-weight: 600; }
+  .seg a[aria-current] { background: var(--ink); color: var(--paper); }
+  .menu-close { width: 44px; height: 44px; flex: none; border-radius: var(--pill); background: var(--ink); position: relative; }
+  .menu-close span:not(.sr-only)::before, .menu-close span:not(.sr-only)::after { content: ""; position: absolute; left: 13px; top: 21px; width: 18px; height: 2px; background: var(--paper); rotate: 45deg; }
+  .menu-close span:not(.sr-only)::after { rotate: -45deg; }
+  .menu-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s4) var(--gutter) var(--s5); display: grid; gap: var(--s4); align-content: start; width: 100%; max-width: 640px; margin-inline: auto; }
+  .menu-search { display: flex; align-items: center; gap: var(--s3); padding-inline: var(--s4); min-height: 52px; border-radius: var(--pill); background: var(--card); box-shadow: 0 0 0 1px var(--rule); }
+  .menu-search:focus-within { box-shadow: 0 0 0 2px var(--laterite); }
+  .menu-search input { flex: 1; min-width: 0; border: 0; background: transparent; min-height: 48px; font-size: 1rem; outline: 0; }
+  .tiles { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--s3); }
+  .tiles a { position: relative; overflow: hidden; display: grid; align-content: start; height: 112px; padding: var(--s3) var(--s4); border-radius: var(--radius); text-decoration: none; background: color-mix(in oklab, var(--pg) 22%, var(--card)); transition: scale var(--t-press) var(--ease-press); }
+  .tiles a:active { scale: .97; }
+  .tn { font-family: var(--font-display); font-weight: 800; font-stretch: 88%; font-size: 1.375rem; line-height: 1.15; }
+  :global(html:lang(te)) .tn { font-family: var(--font-telugu); font-weight: 700; font-size: 1.2rem; line-height: 1.4; }
+  .tc { font-size: var(--fs-small); color: var(--ink); opacity: .8; }
+  .tp { position: absolute; right: -2px; bottom: -14px; width: 58px; height: 80px; rotate: 9deg; }
+  .menu-nav { display: grid; }
+  .menu-nav a { display: flex; align-items: center; justify-content: space-between; min-height: 54px; border-bottom: 1px solid var(--rule); text-decoration: none; font-family: var(--font-display); font-weight: 700; font-stretch: 90%; font-size: 1.5rem; }
+  :global(html:lang(te)) .menu-nav a { font-family: var(--font-telugu); font-size: 1.25rem; }
+  .menu-nav a[aria-current] { color: var(--laterite); }
+  .menu-nav i { width: 9px; height: 9px; border-top: 2px solid var(--laterite); border-right: 2px solid var(--laterite); rotate: 45deg; margin-right: 4px; }
+  .menu-foot { flex: none; display: flex; gap: var(--s3); padding: var(--s3) var(--gutter) calc(var(--s4) + env(safe-area-inset-bottom)); border-top: 1px solid var(--rule); background: var(--card); width: 100%; }
+  .big { flex: 1; min-width: 0; min-height: 54px; padding-inline: var(--s3); line-height: 1.25; text-align: center; }
+  :global(html:lang(te)) .big { font-size: var(--fs-small); }
+  .round { flex: none; width: 54px; height: 54px; display: grid; place-content: center; border-radius: var(--pill); border: 1px solid color-mix(in oklab, var(--ink) 30%, transparent); }
+  .round :global(svg) { width: 22px; height: 22px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .menu:not([hidden]) { animation: menu-fade 220ms var(--ease-out) both; }
+    .menu-search, .tiles li, .menu-nav a { animation: menu-in 340ms var(--ease-out) both; animation-delay: calc(var(--i) * 30ms); }
+  }
+  @keyframes menu-fade { from { opacity: 0; } }
+  @keyframes menu-in { from { opacity: 0; translate: 0 14px; } }
 </style>
