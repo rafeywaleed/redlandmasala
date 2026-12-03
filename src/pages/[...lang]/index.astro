@@ -3,7 +3,8 @@ import { Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import Pack from '../../components/Pack.astro';
-import Hero from '../../components/Hero.astro';
+import HeroSlot from '../../components/HeroSlot.astro';
+import IntroGate from '../../components/IntroGate.astro';
 import SpiceShelf from '../../components/SpiceShelf.astro';
 import CardGrid from '../../components/CardGrid.astro';
 import Stores from '../../components/Stores.astro';
@@ -31,7 +32,8 @@ const formats = [
   title={L('RedLand Masala | Masala and Spice Powders from Telangana', 'RedLand మసాలా | తెలంగాణ మసాలా, మసాలా పొడులు')}
   description={L('Masalas, spice powders and Kohir ginger garlic paste from Deccan Food Products, Telangana, since 1994. Order on WhatsApp or Flipkart. Wholesale supply.', '1994 నుంచి తెలంగాణ డెక్కన్ ఫుడ్ ప్రొడక్ట్స్ మసాలాలు, పొడులు, కోహిర్ అల్లం వెల్లుల్లి పేస్ట్. వాట్సాప్ లేదా ఫ్లిప్‌కార్ట్‌లో ఆర్డర్ చేయండి.')}>
 
-  <Hero lang={lang} />
+  <IntroGate lang={lang} slot="overlay" />
+  <HeroSlot lang={lang} />
 
   <section class="cats" aria-labelledby="rooms-h">
     <h2 class="sr-only" id="rooms-h">{L('Shop by category', 'విభాగాలు')}</h2>
@@ -145,8 +147,10 @@ const formats = [
 </Base>
 
 <style>
+  /* the category cards sit differently under each hero */
   .cats { position: relative; z-index: 3; padding-top: var(--s5); }
-  @media (min-width: 900px) { .cats { margin-top: calc(var(--s8) * -1); padding-top: 0; } }
+  @media (min-width: 900px) { :global([data-hero-slot][data-variant="c"]) ~ .cats { margin-top: calc(var(--s8) * -1); padding-top: 0; } }
+  :global([data-hero-slot][data-variant="b"]) ~ .cats { margin-top: calc(var(--s9) * -1); padding-top: 0; }
   .rooms { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--s3); }
   .room { position: relative; isolation: isolate; overflow: hidden; display: grid; min-width: 0; padding: var(--s4); background: var(--card); color: var(--ink); border-radius: var(--radius); box-shadow: var(--lift); text-decoration: none; transition: translate var(--t-hover) var(--ease-out), scale var(--t-press) var(--ease-press); }
   .room:active { scale: .98; }

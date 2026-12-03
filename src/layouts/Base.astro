@@ -46,6 +46,7 @@ const canonical = abs(href(lang, path));
     <ClientRouter />
   </head>
   <body data-ga={site.ga4} data-lang={lang}>
+    <slot name="overlay" />
     <a class="skip" href="#main">{s.skip}</a>
     <Header lang={lang} path={noindex ? '/' : path} overDark={overDark} />
     <main id="main"><slot /></main>

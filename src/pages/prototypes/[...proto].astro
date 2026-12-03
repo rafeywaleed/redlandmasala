@@ -1,0 +1,121 @@
+---
+// Development only: try the home page options and pick one. Not built when design.devTools is false.
+import Base from '../../layouts/Base.astro';
+import { design, heroOptions, introOptions } from '../../config/design';
+export const getStaticPaths = () => (design.devTools ? [{ params: { proto: undefined } }] : []);
+---
+<Base lang="en" path="/prototypes/" noindex title="Design prototypes | RedLand Masala" description="Development page for choosing home page designs.">
+  <div class="lab" data-lab data-hero-default={design.hero} data-intro-default={design.intro}>
+    <header class="wrap top">
+      <h1>Design prototypes</h1>
+      <p>Press "Use this" and the home page switches to that design. The choice is saved in this browser only.</p>
+      <div class="now">
+        <p aria-live="polite" data-now></p>
+        <a class="btn btn-primary" href="/" data-astro-reload>View home page</a>
+        <button type="button" class="btn btn-line" data-reset>Reset to default</button>
+      </div>
+    </header>
+
+    <section class="wrap block" aria-labelledby="hero-h">
+      <div class="head">
+        <h2 id="hero-h">Home hero</h2>
+        <div class="seg" role="group" aria-label="Preview size"><button type="button" data-size="phone" aria-pressed="true">Phone</button><button type="button" data-size="desk" aria-pressed="false">Desktop</button></div>
+      </div>
+      <ul class="cards heroes" data-cards>
+        {heroOptions.map((o) => (
+          <li class="card" data-card="hero" data-id={o.id}>
+            <div class="info"><h3>{o.name}</h3><p>{o.note}</p></div>
+            <div class="frame"><iframe src={`/?hero=${o.id}&preview=1`} title={`Preview of ${o.name}`} loading="lazy"></iframe></div>
+            <div class="act"><button type="button" class="btn btn-primary use" data-use>Use this</button><a class="tlink" href={`/?hero=${o.id}`} target="_blank" rel="noopener">Open full page</a></div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="wrap block" aria-labelledby="intro-h">
+      <div class="head"><h2 id="intro-h">Opening intro</h2></div>
+      <ul class="cards intros">
+        {introOptions.map((o) => (
+          <li class="card" data-card="intro" data-id={o.id}>
+            <div class="info"><h3>{o.name}</h3><p>{o.note}</p></div>
+            {o.id === 'minimal'
+              ? <div class="screen"><iframe src="/intro/" title="Preview of the minimal intro" loading="lazy"></iframe></div>
+              : <div class="screen empty"><span>Hero shows at once</span></div>}
+            <div class="act"><button type="button" class="btn btn-primary use" data-use>Use this</button>{o.id === 'minimal' && <a class="tlink" href="/?intro=minimal&replay" data-astro-reload>Play it on the home page</a>}</div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <p class="wrap foot small muted">To make a choice the default for every visitor, set it in src/config/design.ts. Setting devTools to false there removes this page and its menu link.</p>
+  </div>
+</Base>
+
+<script>
+  const wire = () => {
+    const lab = document.querySelector<HTMLElement>('[data-lab]');
+    if (!lab) return;
+    const def = { hero: lab.dataset.heroDefault!, intro: lab.dataset.introDefault! };
+    const get = (k: 'hero' | 'intro') => localStorage.getItem(`rl-${k}`) || def[k];
+    const cards = [...lab.querySelectorAll<HTMLElement>('[data-card]')];
+    const paint = () => {
+      cards.forEach((c) => {
+        const used = get(c.dataset.card as 'hero' | 'intro') === c.dataset.id;
+        c.classList.toggle('used', used);
+        const b = c.querySelector<HTMLButtonElement>('[data-use]')!;
+        b.setAttribute('aria-pressed', String(used)); b.textContent = used ? 'In use' : 'Use this';
+      });
+      const name = (k: 'hero' | 'intro') => cards.find((c) => c.dataset.card === k && c.dataset.id === get(k))?.querySelector('h3')?.textContent;
+      lab.querySelector('[data-now]')!.textContent = `Home page now: hero ${name('hero')} / ${name('intro')}`;
+    };
+    cards.forEach((c) => c.querySelector('[data-use]')!.addEventListener('click', () => {
+      localStorage.setItem(`rl-${c.dataset.card}`, c.dataset.id!);
+      if (c.dataset.card === 'intro') sessionStorage.removeItem('rl-intro-seen');
+      paint();
+    }));
+    lab.querySelector('[data-reset]')!.addEventListener('click', () => { localStorage.removeItem('rl-hero'); localStorage.removeItem('rl-intro'); sessionStorage.removeItem('rl-intro-seen'); paint(); });
+    const fit = () => lab.querySelectorAll<HTMLElement>('.frame').forEach((f) => f.style.setProperty('--k', String(f.clientWidth / 1440)));
+    const sizes = [...lab.querySelectorAll<HTMLButtonElement>('[data-size]')];
+    sizes.forEach((b) => b.addEventListener('click', () => {
+      lab.classList.toggle('desk', b.dataset.size === 'desk'); sizes.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); fit();
+    }));
+    const ro = new ResizeObserver(fit); lab.querySelectorAll('.frame').forEach((f) => ro.observe(f));
+    document.addEventListener('astro:before-swap', () => ro.disconnect(), { once: true });
+    paint();
+  };
+  document.addEventListener('astro:page-load', wire);
+</script>
+
+<style>
+  .lab { padding-top: calc(var(--header) + var(--s7)); padding-bottom: var(--s8); display: grid; gap: var(--s8); }
+  .top { display: grid; gap: var(--s4); }
+  .top h1 { font-size: var(--fs-h2); }
+  .now { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); padding: var(--s4); border-radius: var(--radius); background: var(--paper-2); }
+  .now p { font-weight: 600; flex: 1 1 260px; }
+  .block { display: grid; gap: var(--s5); }
+  .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); }
+  .head h2 { font-size: var(--fs-h3); }
+  .seg { display: flex; gap: 3px; padding: 3px; border-radius: var(--pill); background: var(--paper-2); }
+  .seg button { min-height: 44px; padding-inline: var(--s5); border-radius: var(--pill); font-weight: 600; font-size: var(--fs-small); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .cards { list-style: none; display: grid; gap: var(--s6); justify-content: center; }
+  .heroes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 390px)); }
+  .intros { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+  .lab.desk .heroes { grid-template-columns: minmax(0, 1fr); }
+  .card { display: grid; grid-template-rows: auto auto auto; gap: var(--s3); align-content: start; padding: var(--s3); border-radius: calc(var(--radius) + 8px); background: var(--card); box-shadow: 0 0 0 1px var(--rule); min-width: 0; }
+  .card.used { box-shadow: 0 0 0 3px var(--leaf); }
+  .info { display: grid; gap: var(--s1); padding: var(--s2) var(--s2) 0; align-content: start; min-height: 96px; }
+  .info h3 { font-size: 1.25rem; }
+  .info p { font-size: var(--fs-small); color: var(--ink-muted); }
+  .frame { position: relative; overflow: hidden; height: 700px; border-radius: var(--radius); background: var(--ink); }
+  .frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .lab.desk .frame { height: auto; aspect-ratio: 1440 / 860; }
+  .lab.desk .frame iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 860px; transform-origin: 0 0; transform: scale(var(--k, .5)); }
+  .lab.desk .info { min-height: 0; }
+  .screen { aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--rule); background: #fff; }
+  .screen iframe { display: block; width: 100%; height: 100%; border: 0; pointer-events: none; }
+  .screen.empty { display: grid; place-content: center; color: var(--ink-muted); font-size: var(--fs-small); }
+  .act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4); padding: 0 var(--s2) var(--s2); }
+  .use[aria-pressed="true"] { --bg: var(--leaf); --bd: var(--leaf); }
+  .foot { max-width: none; }
+</style>

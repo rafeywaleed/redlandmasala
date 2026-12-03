@@ -1,0 +1,35 @@
+---
+// Renders the chosen home hero. With dev tools on, the others wait in <template> tags and the
+// browser's own choice (or ?hero=a) swaps one in before first paint.
+import HeroVideo from './HeroVideo.astro';
+import HeroLineup from './HeroLineup.astro';
+import HeroStage from './HeroStage.astro';
+import { design, type HeroId } from '../config/design';
+import type { Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const all = { a: HeroVideo, b: HeroLineup, c: HeroStage };
+const Chosen = all[design.hero];
+const others = (Object.keys(all) as HeroId[]).filter((k) => k !== design.hero).map((k) => ({ k, H: all[k] }));
+---
+<div data-hero-slot data-variant={design.hero} data-default={design.hero}><Chosen lang={lang} /></div>
+{design.devTools && others.map(({ k, H }) => <template data-hero-alt={k}><H lang={lang} /></template>)}
+{design.devTools && <template data-hero-alt={design.hero}><Chosen lang={lang} /></template>}
+{design.devTools && (
+  <script is:inline data-astro-rerun>
+    (() => {
+      const slot = document.querySelector('[data-hero-slot]');
+      const q = new URLSearchParams(location.search);
+      let k = q.get('hero');
+      try { k = k || localStorage.getItem('rl-hero'); } catch {}
+      if (q.has('preview')) document.documentElement.classList.add('preview');
+      if (!slot || !k || slot.dataset.variant === k) return;
+      const t = document.querySelector('template[data-hero-alt="' + CSS.escape(k) + '"]');
+      if (t) { slot.replaceChildren(t.content.cloneNode(true)); slot.dataset.variant = k; }
+    })();
+  </script>
+)}
+<style is:global>
+  html.preview, html.preview body { overflow: hidden; }
+  html.preview [data-fab] { display: none; }
+</style>

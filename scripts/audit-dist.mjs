@@ -2,11 +2,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
-const pages = walk('dist').filter((f) => f.endsWith('.html') && !f.includes('prototypes'));
+const pages = walk('dist').filter((f) => f.endsWith('.html') && !f.includes('prototypes') && !f.split(path.sep).includes('intro'));
 const probs = [], titles = new Map(), descs = new Map();
 const exists = (u) => { const p = decodeURIComponent(u.split(/[?#]/)[0]); return fs.existsSync(path.join('dist', p.endsWith('/') ? p + 'index.html' : p)); };
 for (const f of pages) {
-  const h = fs.readFileSync(f, 'utf8'), id = f.split(path.sep).join('/').replace('dist', '').replace('index.html', '');
+  const h = fs.readFileSync(f, 'utf8').replace(/<template[\s\S]*?<\/template>/g, ''), id = f.split(path.sep).join('/').replace('dist', '').replace('index.html', '');
   if (!/<html/.test(h)) continue;
   const dec = (s) => (s ?? '').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"');
   const t = dec(h.match(/<title>([^<]*)/)?.[1]), d = dec(h.match(/name="description" content="([^"]*)/)?.[1]);

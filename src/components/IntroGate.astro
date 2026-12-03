@@ -1,0 +1,54 @@
+---
+// Optional opening animation over the home page: once per visit, skippable, never with reduced motion.
+import { design } from '../config/design';
+import { pick, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+{(design.devTools || design.intro !== 'none') && (
+  <Fragment>
+    <div class="intro" data-intro data-default={design.intro} role="dialog" aria-label="RedLand" tabindex="-1" hidden>
+      <iframe title={pick(lang, 'RedLand opening animation', 'RedLand ప్రారంభ యానిమేషన్')} tabindex="-1"></iframe>
+      <button type="button" class="intro-skip">{pick(lang, 'Skip intro', 'దాటవేయండి')}</button>
+    </div>
+    <script is:inline data-astro-rerun define:vars={{ dev: design.devTools }}>
+      (() => {
+        const el = document.querySelector('[data-intro]');
+        if (!el) return;
+        const q = new URLSearchParams(location.search);
+        const read = (store, key) => { try { return window[store].getItem(key); } catch { return null; } };
+        const choice = (dev && (q.get('intro') || read('localStorage', 'rl-intro'))) || el.dataset.default;
+        const forced = q.has('replay');
+        if (choice !== 'minimal' || q.has('preview')) return;
+        if (!forced && (read('sessionStorage', 'rl-intro-seen') || matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+        try { sessionStorage.setItem('rl-intro-seen', '1'); } catch {}
+        const frame = el.querySelector('iframe'), skip = el.querySelector('button'), root = document.documentElement;
+        const behind = () => document.querySelectorAll('body > a.skip, body > header, body > main, body > footer, [data-menu], [data-fab]');
+        let done = false;
+        const end = () => {
+          if (done) return; done = true;
+          removeEventListener('message', hear); removeEventListener('keydown', key);
+          root.classList.remove('intro-on'); behind().forEach((n) => (n.inert = false));
+          el.classList.add('out'); setTimeout(() => { el.hidden = true; frame.removeAttribute('src'); }, 550);
+        };
+        const hear = (e) => { if (e.origin === location.origin && e.data === 'redland-intro-done') end(); };
+        const key = (e) => { if (e.key === 'Escape') end(); };
+        el.hidden = false; root.classList.add('intro-on');
+        addEventListener('message', hear); addEventListener('keydown', key); skip.addEventListener('click', end);
+        frame.src = '/intro/?embed';
+        const lock = () => { if (!done) { behind().forEach((n) => (n.inert = true)); el.focus({ preventScroll: true }); } };
+        document.readyState === 'loading' ? addEventListener('DOMContentLoaded', lock, { once: true }) : lock();
+        setTimeout(end, 20000);
+      })();
+    </script>
+  </Fragment>
+)}
+<style is:global>
+  .intro { position: fixed; inset: 0; z-index: 200; background: #fff; transition: opacity 500ms var(--ease-out); }
+  .intro[hidden] { display: none; }
+  .intro:focus, .intro:focus-visible { outline: 0; }
+  .intro.out { opacity: 0; pointer-events: none; }
+  .intro iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .intro-skip { position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: calc(20px + env(safe-area-inset-bottom)); min-height: 44px; padding-inline: var(--s5); border-radius: var(--pill); border: 1px solid var(--rule); background: #fff; color: var(--ink); font-weight: 600; font-size: var(--fs-small); }
+  html.intro-on { overflow: hidden; }
+</style>

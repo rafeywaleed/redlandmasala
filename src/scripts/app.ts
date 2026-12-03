@@ -29,7 +29,7 @@ function centerActive() {
 }
 
 function smooth() {
-  if (reduced() || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  if (document.documentElement.classList.contains('preview') || reduced() || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   lenis = new Lenis({ lerp: 0.11 });
   const tick = (time: number) => lenis?.raf(time * 1000);
   lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(tick); gsap.ticker.lagSmoothing(0);
@@ -250,5 +250,16 @@ function stop() {
   mm?.revert(); ctx?.revert(); ScrollTrigger.getAll().forEach((t) => t.kill());
   cleanups.forEach((f) => f()); cleanups = [];
 }
+/* dev tools: apply the chosen home hero to the incoming page before it is shown */
+function chosenHero(doc: Document, url: URL) {
+  const slot = doc.querySelector<HTMLElement>('[data-hero-slot]');
+  if (!slot) return;
+  const k = url.searchParams.get('hero') || localStorage.getItem('rl-hero');
+  if (!k || slot.dataset.variant === k) return;
+  const t = doc.querySelector<HTMLTemplateElement>(`template[data-hero-alt="${CSS.escape(k)}"]`);
+  if (t) { slot.replaceChildren(t.content.cloneNode(true)); slot.dataset.variant = k; }
+}
+document.addEventListener('astro:before-swap', (e) => chosenHero(e.newDocument, e.to));
+
 document.addEventListener('astro:page-load', start);
 document.addEventListener('astro:before-swap', stop);

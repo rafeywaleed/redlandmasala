@@ -1,0 +1,75 @@
+---
+// Hero B: solid red with five packs standing in a row.
+import Pack from './Pack.astro';
+import Icon from './Icon.astro';
+import { bySlug, productPath } from '../data/products';
+import { t, href, pick, type Lang } from '../i18n';
+import { site } from '../config/site';
+import { wa } from '../lib/links';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang);
+const L = <T,>(en: T, te: T) => pick(lang, en, te);
+const lineup = ['haldi', 'hyderabadi-biryani', 'chicken', 'ginger-garlic-paste', 'mirchi'];
+---
+<section class="hero on-dark">
+  <span class="wash h1w" aria-hidden="true" style="--pg:#6E1206;--o:.5;--mask:url(/art/bloom-2.webp)"></span>
+  <span class="wash h2w" aria-hidden="true" style="--pg:#E8621C;--o:.45;--mask:url(/art/bloom-4.webp)"></span>
+  <div class="wrap hero-in">
+    <div class="copy">
+      <h1>{L('Real masala, ground in Telangana since 1994.', '1994 నుంచి తెలంగాణలో నూరిన అసలైన మసాలా.')}</h1>
+      <p class="lead sub">{L('Spice powders, house blends and Kohir ginger garlic paste, from a ₹1 sachet to a 10 kg tub.', 'మసాలా పొడులు, మిశ్రమాలు, కోహిర్ అల్లం వెల్లుల్లి పేస్ట్. ₹1 సాషే నుంచి 10 కిలోల టబ్ వరకు.')}</p>
+      <div class="actions">
+        <a class="btn btn-paper" href={href(lang, '/spices/')}>{s.explore}</a>
+        <a class="btn btn-line" href={wa(s.waGeneral)} data-ev="whatsapp_click"><Icon name="whatsapp" />{s.orderWa}</a>
+      </div>
+      <ul class="facts"><li><strong>{site.variants}</strong><span>{L('variants', 'రకాలు')}</span></li><li><strong>1994</strong><span>{L('family run since', 'నుంచి కుటుంబ సంస్థ')}</span></li><li><strong>FSSAI</strong><span>{L('licensed', 'లైసెన్స్')}</span></li></ul>
+    </div>
+    <div class="lineup">
+      <span class="wash sun" aria-hidden="true" style="--pg:var(--haldi);--o:1;--mask:url(/art/bloom-1.webp)"></span>
+      <div class="packs" data-pointer>
+        {lineup.map((slug, n) => <a class={`p p${n + 1}`} href={href(lang, productPath(bySlug(slug)))}><Pack product={bySlug(slug)} lang={lang} sizes="(max-width: 899px) 34vw, 17vw" eager priority={false} /></a>)}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; display: flex; overflow: clip; isolation: isolate; background: var(--laterite); color: var(--paper); }
+  .h1w { z-index: -1; width: min(900px, 130vw); aspect-ratio: 1; left: -26%; bottom: -34%; }
+  .h2w { z-index: -1; width: min(1100px, 160vw); aspect-ratio: 1; right: -20%; top: -24%; }
+  .hero-in { display: flex; flex-direction: column; gap: var(--s6); padding-top: calc(var(--header) + var(--s5)); padding-bottom: calc(var(--s9) + var(--s5)); }
+  .copy { display: grid; gap: var(--s5); align-content: center; min-width: 0; }
+  .copy h1 { font-size: var(--fs-display); font-stretch: 80%; line-height: .96; letter-spacing: -.004em; max-width: 14ch; }
+  :global(html:lang(te)) .copy h1 { font-size: clamp(2.4rem, 3.6vw + 1.2rem, 5rem); font-stretch: 100%; line-height: 1.22; }
+  .sub { max-width: 38ch; }
+  .facts { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); max-width: 460px; margin-top: var(--s3); border-top: 1px solid color-mix(in oklab, var(--paper) 40%, transparent); }
+  .facts li { display: grid; padding: var(--s4) var(--s3) 0 0; min-width: 0; }
+  .facts strong { font-family: var(--font-display); font-weight: 800; font-stretch: 85%; font-size: var(--fs-h3); line-height: 1.1; }
+  .facts span { font-size: var(--fs-small); line-height: 1.4; }
+  .lineup { order: -1; position: relative; isolation: isolate; height: clamp(250px, 70vw, 440px); }
+  .sun { z-index: -1; inset: -12% -8% -14%; }
+  .packs { position: absolute; inset: 0; }
+  .p { position: absolute; bottom: 4%; display: block; transition: translate var(--t-hover) var(--ease-out), rotate var(--t-hover) var(--ease-out); }
+  .p1 { left: 0; width: 23%; height: 64%; rotate: -8deg; z-index: 1; }
+  .p2 { left: 14%; width: 28%; height: 78%; rotate: -3deg; z-index: 2; }
+  .p3 { left: 35%; width: 32%; height: 92%; z-index: 4; }
+  .p4 { left: 63%; width: 27%; height: 72%; rotate: 3deg; z-index: 3; }
+  .p5 { right: -1%; width: 19%; height: 60%; rotate: 9deg; z-index: 1; }
+  @media (hover: hover) { .p:hover { translate: 0 -16px; rotate: 0deg; z-index: 6; } }
+  .p:focus-visible { translate: 0 -16px; rotate: 0deg; z-index: 6; }
+  @media (min-width: 900px) {
+    .hero { min-height: min(92svh, 880px); }
+    .hero-in { display: grid; grid-template-columns: minmax(0,6fr) minmax(0,6fr); gap: var(--s6); align-items: center; }
+    .lineup { order: 0; height: min(60svh, 580px); min-height: 400px; align-self: center; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .copy > * { animation: b-rise var(--t-art) var(--ease-out) backwards; }
+    .copy > :nth-child(2) { animation-delay: 90ms; } .copy > :nth-child(3) { animation-delay: 160ms; } .copy > :nth-child(4) { animation-delay: 230ms; }
+    .copy > h1 { animation-name: b-slide; }
+    .p { animation: b-pop var(--t-art) var(--ease-out) backwards; } .p2 { animation-delay: 80ms; } .p3 { animation-delay: 160ms; } .p4 { animation-delay: 110ms; } .p5 { animation-delay: 50ms; }
+  }
+  @keyframes b-rise { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes b-slide { from { transform: translateY(22px); } }
+  @keyframes b-pop { from { transform: translateY(36px); } }
+</style>

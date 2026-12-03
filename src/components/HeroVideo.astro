@@ -1,0 +1,85 @@
+---
+// Hero A: the first version. Owner video footage, serif headline, earthy palette (kept scoped to this section).
+import fs from 'node:fs';
+import { Picture } from 'astro:assets';
+import Pack from './Pack.astro';
+import Icon from './Icon.astro';
+import { bySlug } from '../data/products';
+import { photo } from '../lib/images';
+import { t, href, pick, type Lang } from '../i18n';
+import { wa } from '../lib/links';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang);
+const L = <T,>(en: T, te: T) => pick(lang, en, te);
+const hasVideo = fs.existsSync('public/video/hero-wide.mp4');
+const poster = photo('hero');
+---
+<section class="hero hero-a dark">
+  <div class="wrap hero-in">
+    <div class="copy">
+      <h1>{L('Masala, ground in Telangana since 1994.', '1994 నుంచి తెలంగాణలో నూరిన మసాలా.')}</h1>
+      <p class="lead sub">{L('Spice powders, house blends and Kohir ginger garlic paste, from a ₹1 sachet to a 10 kg tub.', 'మసాలా పొడులు, మిశ్రమాలు, కోహిర్ అల్లం వెల్లుల్లి పేస్ట్. ₹1 సాషే నుంచి 10 కిలోల టబ్ వరకు.')}</p>
+      <div class="actions">
+        <a class="btn btn-primary" href={href(lang, '/spices/')}>{s.explore}</a>
+        <a class="btn btn-line" href={wa(s.waGeneral)} data-ev="whatsapp_click"><Icon name="whatsapp" />{s.orderWa}</a>
+      </div>
+      <ul class="facts small muted"><li>{s.since}</li><li>{s.licensed}</li></ul>
+    </div>
+    <div class="film">
+      <div class="frame">
+        <span class="wash w1" aria-hidden="true" style="--pg:var(--laterite);--o:.95;--mask:url(/art/bloom-3.webp)"></span>
+        {poster && <Picture src={poster} alt="" formats={['avif']} widths={[480, 768, 1080, 1440]} sizes="(max-width: 899px) 100vw, 58vw" loading="eager" class="bgimg" />}
+        {hasVideo && (
+          <video class="bgimg vid" data-loop muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
+            <source src="/video/hero-tall.mp4" type="video/mp4" media="(max-width: 899px)" />
+            <source src="/video/hero-wide.mp4" type="video/mp4" />
+          </video>
+        )}
+      </div>
+      <div class="trio" data-pointer>
+        <div class="p p2"><Pack product={bySlug('chicken')} lang={lang} sizes="(max-width: 899px) 40vw, 22vw" eager /></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  @font-face { font-family: "Zodiak"; src: url("/fonts/zodiak-100-900.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Ranade"; src: url("/fonts/ranade-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Ranade"; src: url("/fonts/ranade-500.woff2") format("woff2"); font-weight: 500 700; font-display: swap; }
+</style>
+<style>
+  .hero { --paper: #F2EADF; --ink: #1B110C; --laterite: #A63A20; --radius: 2px; --pill: 2px; --font-display: "Zodiak", ui-serif, serif; --font-body: "Ranade", ui-sans-serif, sans-serif;
+    position: relative; min-height: 100svh; display: flex; overflow: clip; background: var(--ink); color: var(--paper); font-family: var(--font-body); }
+  :global(html:lang(te)) .hero { font-family: var(--font-telugu); }
+  .hero-in { display: flex; flex-direction: column; padding-top: var(--header); padding-bottom: var(--s7); gap: var(--s6); flex: 1; }
+  .copy { display: grid; gap: var(--s5); align-content: center; }
+  .copy h1 { font-family: var(--font-display); font-weight: 500; font-stretch: 100%; font-size: clamp(3rem, 5.4vw + 1.7rem, 8.5rem); line-height: .94; letter-spacing: -.028em; max-width: 11ch; }
+  :global(html:lang(te)) .copy h1 { font-family: var(--font-telugu); font-size: clamp(2.5rem, 4vw + 1.2rem, 5.5rem); line-height: 1.22; letter-spacing: 0; }
+  .copy .btn { font-weight: 500; }
+  .sub { max-width: 36ch; color: color-mix(in oklab, var(--paper) 84%, var(--ink)); }
+  .facts { list-style: none; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s6); }
+  .film { order: -1; position: relative; margin-inline: calc(var(--gutter) * -1); height: min(46svh, 520px); min-height: 280px; isolation: isolate; }
+  .frame { position: absolute; inset: 0; overflow: clip; }
+  .frame :global(.bgimg), .vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .frame :global(picture) { display: contents; }
+  .vid { opacity: 0; transition: opacity var(--t-art) var(--ease-out); }
+  .vid:global(.is-playing) { opacity: 1; }
+  .w1 { inset: -6% -8%; }
+  .trio { position: absolute; inset: 34% 4% 4% 52%; z-index: 2; }
+  .p { position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; }
+  @media (min-width: 900px) {
+    .hero-in { display: grid; grid-template-columns: minmax(0,6fr) minmax(0,6fr); gap: var(--s6); padding-bottom: var(--s6); align-items: stretch; }
+    .film { order: 0; height: auto; min-height: 560px; margin: 0 calc(var(--gutter) * -1) calc(var(--s6) * -1) 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .copy > * { animation: a-rise var(--t-art) var(--ease-out) backwards; }
+    .copy > :nth-child(2) { animation-delay: 90ms; } .copy > :nth-child(3) { animation-delay: 160ms; } .copy > :nth-child(4) { animation-delay: 230ms; }
+    .copy > h1 { animation-name: a-slide; }
+    .frame { animation: a-brush 900ms var(--ease-in-out) backwards; }
+  }
+  @keyframes a-rise { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes a-slide { from { transform: translateY(22px); } }
+  @keyframes a-brush { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+</style>

@@ -1,4 +1,4 @@
-// Renders film/redland-minimal.html with the installed Chrome.
+// Renders public/intro/index.html with the installed Chrome.
 //   node scripts/film-minimal.mjs stills <outPrefix> 1,2.5,4   -> JPEG stills at those seconds
 //   node scripts/film-minimal.mjs record                        -> source-assets/film/redland-minimal.mp4
 import { chromium } from 'playwright';
@@ -7,8 +7,7 @@ import path from 'node:path';
 import { mux } from './mp4-mux.mjs';
 
 const [mode, a1, a2] = process.argv.slice(2);
-const dir = path.resolve('film');
-fs.copyFileSync('public/logo.svg', path.join(dir, 'logo.svg'));
+const dir = path.resolve('public');
 const b = await chromium.launch({ channel: 'chrome', args: ['--disable-background-timer-throttling', '--disable-renderer-backgrounding'] });
 const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
 let saved = null;
@@ -16,9 +15,9 @@ p.on('pageerror', (e) => console.log('page error:', e.message));
 await p.route('http://localhost:7777/**', async (r) => {
   const u = new URL(r.request().url());
   if (u.pathname === '/save') { saved = r.request().postDataBuffer(); return r.fulfill({ body: 'ok' }); }
-  return r.fulfill({ path: path.join(dir, u.pathname.slice(1) || 'redland-minimal.html') });
+  return r.fulfill({ path: path.join(dir, u.pathname.slice(1)) });
 });
-await p.goto('http://localhost:7777/redland-minimal.html?record');
+await p.goto('http://localhost:7777/intro/index.html?record');
 await p.waitForFunction(() => window.ready === true, null, { timeout: 30000 });
 
 if (mode === 'stills') {
