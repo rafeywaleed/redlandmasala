@@ -25,7 +25,7 @@ const title = L('All spices and masalas', 'అన్ని మసాలాలు
       <label class="search"><Icon name="search" /><span class="sr-only">{s.search}</span><input type="search" data-search placeholder={s.search} autocomplete="off" /></label>
     </div>
   </PageHead>
-  <div class="wrap list">
+  <div class="wrap list"><div class="search-status"><p data-count role="status" aria-live="polite"></p><button class="tlink" type="button" data-clear-search>{L('Clear search', 'వెతుకులాట తొలగించు')}</button></div>
     <CardGrid items={products} lang={lang} level="h2" stagger={false} eager={4} />
     <p class="lead empty" data-empty hidden role="status">{s.noResults}</p>
   </div>
@@ -38,6 +38,7 @@ const title = L('All spices and masalas', 'అన్ని మసాలాలు
   .search { display: flex; align-items: center; gap: var(--s3); flex: 1 1 260px; max-width: 420px; border-bottom: 1px solid var(--ink); }
   .search:focus-within { border-bottom: 2px solid var(--chilli); }
   input { flex: 1; min-width: 0; min-height: 48px; border: 0; background: transparent; outline: none; font-size: 1rem; }
+  .search-status { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
   .list { padding-bottom: var(--section); }
   .empty { padding-block: var(--s8); }
 </style>

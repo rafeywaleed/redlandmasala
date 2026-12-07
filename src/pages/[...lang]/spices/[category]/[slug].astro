@@ -103,10 +103,10 @@ const metaName = p.category === 'pastes' ? name : L(/masala|powder|karam/i.test(
 
 <style>
   .top { display: grid; --pg2: color-mix(in oklab, var(--pg) 88%, var(--paper)); }
-  .stage { position: relative; isolation: isolate; overflow: clip; min-height: min(118vw, 74svh); background: color-mix(in oklab, var(--pg) 20%, var(--paper)); margin-top: var(--header); }
+  .stage { position: relative; isolation: isolate; overflow: clip; min-height: 290px; background: color-mix(in oklab, var(--pg) 20%, var(--paper)); margin-top: var(--header); }
   .ghost { position: absolute; z-index: -1; left: 0; right: 0; bottom: 2%; text-align: center; font-size: clamp(3.5rem, 13vw, 11rem); line-height: 1.15; font-weight: 700; opacity: .09; overflow-wrap: anywhere; }
   .sw { z-index: -1; inset: 4% -6%; }
-  .hold { position: absolute; inset: 16% 12% 8%; animation: rise var(--t-art) var(--ease-out) both; }
+  .hold { position: absolute; inset: 8% 20% 8%; animation: rise var(--t-art) var(--ease-out) both; }
   @keyframes rise { from { translate: 0 20px; opacity: 0; } }
   .info { display: grid; gap: var(--s5); align-content: start; padding: var(--s6) var(--gutter) 0; min-width: 0; }
   .info h1 { font-size: clamp(2.25rem, 3.4vw + 1.2rem, 4.5rem); }
@@ -140,7 +140,11 @@ const metaName = p.category === 'pastes' ? name : L(/masala|powder|karam/i.test(
   .reclist a.is-active { background: var(--paper-2); padding-inline: var(--s3); }
   @media (min-width: 1024px) { .body { grid-column: 1 / 7; } .side { grid-column: 8 / -1; } }
   .pairs h2 { margin-bottom: var(--s7); }
-  .bar { position: sticky; bottom: 0; z-index: 50; display: flex; gap: var(--s2); padding: var(--s3) var(--gutter) calc(var(--s3) + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--rule); }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; gap: var(--s2); padding: var(--s3) var(--gutter) calc(var(--s3) + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--rule); }
   .bar .btn { flex: 1; min-height: 48px; }
   @media (min-width: 900px) { .bar { display: none; } }
+</style>
+
+<style is:global>
+@media (max-width: 899px) { body:has([data-sizes]) { padding-bottom: calc(84px + env(safe-area-inset-bottom)); } }
 </style>

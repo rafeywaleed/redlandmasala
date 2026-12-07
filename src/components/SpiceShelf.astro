@@ -27,7 +27,7 @@ const i18 = lang === 'te' ? 1 : 0;
   .spices { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--s3); }
   @media (min-width: 900px) { .spices { grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--s5); } }
   li { display: flex; min-width: 0; }
-  a { position: relative; isolation: isolate; overflow: hidden; flex: 1; display: flex; flex-direction: column; min-width: 0; padding: var(--s4); border-radius: var(--radius); background: var(--pg); color: var(--ci); text-decoration: none; transition: translate var(--t-hover) var(--ease-out), box-shadow var(--t-reveal) var(--ease-out), scale var(--t-press) var(--ease-press); }
+  a { position: relative; isolation: isolate; overflow: hidden; flex: 1; display: flex; flex-direction: column; min-width: 0; padding: var(--s4); border-radius: var(--radius); background: color-mix(in oklab, var(--pg) 12%, var(--paper)); color: var(--ink); text-decoration: none; transition: translate var(--t-hover) var(--ease-out), box-shadow var(--t-reveal) var(--ease-out), scale var(--t-press) var(--ease-press); }
   a:active { scale: .985; }
   .name { font-family: var(--font-display); font-weight: 800; font-stretch: 85%; font-size: clamp(1.9rem, 3.6vw + .8rem, 4.25rem); line-height: 1; }
   :global(html:lang(te)) .name { font-size: clamp(1.25rem, 5.4vw, 3.5rem); font-stretch: 80%; line-height: 1.35; overflow-wrap: anywhere; }
@@ -41,14 +41,16 @@ const i18 = lang === 'te' ? 1 : 0;
   .art:has(.ph) .pk { inset: 30% 0 0 50%; }
   .pk { position: absolute; inset: var(--s6) 6% var(--s1); transition: translate var(--t-hover) var(--ease-out), rotate var(--t-hover) var(--ease-out); }
   @media (min-width: 900px) { a { padding: var(--s6); } .ph { inset-inline: calc(var(--s6) * -1); bottom: calc(var(--s6) * -1); } }
-  @media (hover: hover) { a:hover .ph :global(img) { scale: 1.07; } }
-  a.is-active .ph :global(img), a:focus-visible .ph :global(img) { scale: 1.07; }
+  @media (hover: hover) { a:hover .ph :global(img) { scale: 1.025; } }
+  a.is-active .ph :global(img), a:focus-visible .ph :global(img) { scale: 1.025; }
   @media (hover: hover) {
     a:hover { translate: 0 -6px; box-shadow: var(--lift); }
     a:hover .splash { scale: 1.12; rotate: 10deg; opacity: .32; }
-    a:hover .pk { translate: 0 -10px; rotate: -4deg; }
+    a:hover .pk { translate: 0 -4px; rotate: -1deg; }
   }
   a.is-active, a:focus-visible { box-shadow: var(--lift); }
   a.is-active .splash, a:focus-visible .splash { scale: 1.12; rotate: 10deg; opacity: .32; }
-  a.is-active .pk, a:focus-visible .pk { translate: 0 -10px; rotate: -4deg; }
+  a.is-active .pk, a:focus-visible .pk { translate: 0 -4px; rotate: -1deg; }
 </style>
+
+<style>@media (max-width: 359px) { .spices { grid-template-columns: 1fr; } }</style>

@@ -36,3 +36,11 @@ Images: 6 recipe photos, 6 spice photos and a red-earth watercolour were generat
 
 ## Needs the owner
 See OPEN-QUESTIONS.md.
+
+## Refinement implementation, 8 December 2026
+
+Implemented the light paste-first hero, Hanken English headings, neutral surfaces, compact homepage hierarchy, restrained product/spice effects and native scrolling. Added /prototypes/refinement/ for light, dark and Telugu comparison. Catalogue now exposes result count and clear search. Touch centre activation, menu focus containment, safe-area product actions and enquiry channel handling were updated.
+
+Validation on this branch completed with zero TypeScript diagnostics, a successful 138-page production build, 137 audited production pages with zero link/heading problems, and zero schema problems. The prototype page is excluded from production audit enumeration and sitemap.
+
+Fresh browser screenshots, axe, interaction matrix and Lighthouse remain pending. The planning environment's browser download was blocked and no working local browser was available. Visual choices use the documented light-hero/Hanken defaults. Translation review, owner content questions and a rendered design review remain required before release.

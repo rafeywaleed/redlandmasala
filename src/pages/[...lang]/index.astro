@@ -12,22 +12,17 @@ import { site } from '../../config/site';
 import { categories, inCategory, bySlug } from '../../data/products';
 import { recipes } from '../../data/recipes';
 import { wa } from '../../lib/links';
-import { places, video } from '../../lib/schema';
+import { places } from '../../lib/schema';
 import { photo } from '../../lib/images';
 
 export const getStaticPaths = () => langPaths();
 const { lang } = Astro.props as { lang: Lang };
 const s = t(lang);
 const L = <T,>(en: T, te: T) => pick(lang, en, te);
-const best = ['chicken', 'hyderabadi-biryani', 'ginger-garlic-paste', 'mirchi', 'haldi', 'garam', 'chicken-65', 'sambar'].map(bySlug);
-const formats = [
-  { en: '₹1 sachet', te: '₹1 సాషే', h: 16, kind: 'sachet' }, { en: '₹10 sachet', te: '₹10 సాషే', h: 24, kind: 'sachet' },
-  { en: '50 g carton', te: '50 గ్రా కార్టన్', h: 36, slug: 'chicken' }, { en: '200 g', te: '200 గ్రా', h: 47, slug: 'hyderabadi-biryani' },
-  { en: '500 g jar', te: '500 గ్రా జార్', h: 60, slug: 'ginger-garlic-paste-premium' }, { en: '1 kg jar', te: '1 కిలో జార్', h: 70, slug: 'ginger-garlic-paste' },
-  { en: '5 kg tub', te: '5 కిలోల టబ్', h: 84, kind: 'tub' }, { en: '10 kg tub', te: '10 కిలోల టబ్', h: 100, kind: 'tub' },
-];
+const best = ['ginger-garlic-paste', 'hyderabadi-biryani', 'chicken', 'mirchi'].map(bySlug);
+
 ---
-<Base lang={lang} path="/" overDark schema={[...places(), video()]}
+<Base lang={lang} path="/" schema={places()}
   title={L('RedLand Masala | Masala and Spice Powders from Telangana', 'RedLand మసాలా | తెలంగాణ మసాలా, మసాలా పొడులు')}
   description={L('Masalas, spice powders and Kohir ginger garlic paste from Deccan Food Products, Telangana, since 1994. Order on WhatsApp or Flipkart. Wholesale supply.', '1994 నుంచి తెలంగాణ డెక్కన్ ఫుడ్ ప్రొడక్ట్స్ మసాలాలు, పొడులు, కోహిర్ అల్లం వెల్లుల్లి పేస్ట్. వాట్సాప్ లేదా ఫ్లిప్‌కార్ట్‌లో ఆర్డర్ చేయండి.')}>
 
@@ -49,7 +44,7 @@ const formats = [
 
   <section class="section best">
     <div class="wrap">
-      <div class="head" data-reveal><h2>{L('The ones kitchens reorder', 'ఎక్కువగా కొనేవి')}</h2><a class="tlink" href={href(lang, '/spices/')}>{s.allSpices}</a></div>
+      <div class="head" data-reveal><h2>{L('Find your everyday favourites', 'ఎక్కువగా కొనేవి')}</h2><a class="tlink" href={href(lang, '/spices/')}>{s.allSpices}</a></div>
       <CardGrid items={best} lang={lang} />
     </div>
   </section>
@@ -68,34 +63,6 @@ const formats = [
       <p class="lead muted" data-reveal>{L('Deccan Food Products makes the RedLand range at its works on MP Road, Kohir.', 'డెక్కన్ ఫుడ్ ప్రొడక్ట్స్ RedLand ఉత్పత్తులను కోహిర్ ఎంపీ రోడ్‌లో తయారు చేస్తుంది.')}</p>
       <a class="tlink" href={href(lang, '/our-story/')}>{L('Read our story', 'మా కథ చదవండి')}</a>
     </div>
-  </section>
-
-  <section class="section formats">
-    <div class="wrap">
-      <div class="head" data-reveal>
-        <h2>{L('Sachets to 10 kg tubs', 'సాషేల నుంచి 10 కిలోల టబ్‌ల వరకు')}</h2>
-        <p class="lead muted">{L('For home kitchens, shops, hotels and caterers.', 'ఇళ్లు, దుకాణాలు, హోటళ్లు, క్యాటరర్ల కోసం.')}</p>
-      </div>
-    </div>
-    <div class="scroller" data-hscroll tabindex="0" role="region" aria-label={L('Pack formats, smallest to largest', 'ప్యాక్ సైజులు')}>
-      <ul class="shelf" data-rise>
-        {formats.map((f) => (
-          <li data-center style={`--h:${f.h}`}>
-            <span class="obj">
-              {f.slug ? <Pack product={bySlug(f.slug)} lang={lang} sizes="160px" widths={[200, 360]} /> : (
-                <svg viewBox={f.kind === 'sachet' ? '0 0 60 80' : '0 0 100 110'} aria-hidden="true">
-                  {f.kind === 'sachet'
-                    ? <><path d="M6 6l6-4 6 4 6-4 6 4 6-4 6 4 6-4 6 4v68l-6 4-6-4-6 4-6-4-6 4-6-4-6 4-6-4Z" fill="#A63A20"/><path d="M10 20h40M10 62h40" stroke="#F2EADF" stroke-width="1"/><circle cx="30" cy="41" r="11" fill="#E3A21A"/></>
-                    : <><rect x="8" y="6" width="84" height="14" rx="5" fill="#AE2A17"/><path d="M12 20h76l-6 80a7 7 0 0 1-7 6H25a7 7 0 0 1-7-6Z" fill="#fff" stroke="#1E120C" stroke-width="1.2"/><path d="M15.2 46h69.6l-2.4 32H17.6Z" fill="#AE2A17"/><image href="/logo-paper.svg" x="25" y="48" width="50" height="28"/></>}
-                </svg>
-              )}
-            </span>
-            <span class="lab small">{L(f.en, f.te)}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-    <div class="wrap"><a class="tlink" href={href(lang, '/wholesale/')}>{L('See wholesale supply', 'హోల్‌సేల్ సరఫరా చూడండి')}</a></div>
   </section>
 
   <section class="band on-dark">
@@ -124,18 +91,6 @@ const formats = [
     </ul>
   </section>
 
-  <section class="section watch dark">
-    <div class="wrap grid12">
-      <div class="w-copy"><h2>{L('Watch RedLand', 'RedLand వీడియో')}</h2><p class="muted">{L('From our YouTube channel.', 'మా యూట్యూబ్ ఛానల్ నుంచి.')}</p><a class="tlink" href={site.social.youtube} target="_blank" rel="noopener">{L('Visit the channel', 'ఛానల్ చూడండి')}</a></div>
-      <div class="player">
-        <button type="button" data-yt={site.video.id} aria-label={L('Play the RedLand video', 'వీడియో ప్లే చేయండి')}>
-          <img src={`/video/yt-${site.video.id}.webp`} alt="" width="1280" height="720" loading="lazy" />
-          <span class="pl"><Icon name="play" size={28} /></span>
-        </button>
-      </div>
-    </div>
-  </section>
-
   <section class="section buy">
     <div class="wrap">
       <div class="head" data-reveal><h2>{s.buy}</h2></div>
@@ -146,9 +101,9 @@ const formats = [
 
 <style>
   .cats { position: relative; z-index: 3; padding-top: var(--s5); }
-  @media (min-width: 900px) { .cats { margin-top: calc(var(--s8) * -1); padding-top: 0; } }
+  @media (min-width: 900px) { .cats { margin-top: var(--s6); padding-top: 0; } }
   .rooms { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--s3); }
-  .room { position: relative; isolation: isolate; overflow: hidden; display: grid; min-width: 0; padding: var(--s4); background: var(--card); color: var(--ink); border-radius: var(--radius); box-shadow: var(--lift); text-decoration: none; transition: translate var(--t-hover) var(--ease-out), scale var(--t-press) var(--ease-press); }
+  .room { position: relative; isolation: isolate; overflow: hidden; display: grid; min-width: 0; padding: var(--s4); background: var(--card); color: var(--ink); border-radius: var(--radius); border: 1px solid var(--rule); text-decoration: none; transition: translate var(--t-hover) var(--ease-out), scale var(--t-press) var(--ease-press); }
   .room:active { scale: .98; }
   .blot { position: absolute; z-index: -1; inset: -16% -14% 20% -14%; background: var(--pg); -webkit-mask: var(--mask) center / contain no-repeat; mask: var(--mask) center / contain no-repeat; opacity: .26; scale: .88; transition: scale var(--t-art) var(--ease-out), opacity var(--t-art) var(--ease-out), rotate var(--t-art) var(--ease-out); }
   .group { position: relative; display: block; height: clamp(104px, 13vw, 180px); margin-bottom: var(--s3); transition: translate var(--t-hover) var(--ease-out); }
@@ -193,8 +148,8 @@ const formats = [
   .shot .blot { inset: -6%; z-index: 0; --mask: url(/art/bloom-2.webp); }
   .solo { position: absolute; inset: 10% 20% 8%; transition: translate var(--t-hover) var(--ease-out); }
   .shot :global(.dish) { width: 100%; height: 100%; object-fit: cover; transition: scale var(--t-art) var(--ease-out); }
-  @media (hover: hover) { .recs a:hover :global(.dish) { scale: 1.05; } .recs a:hover .blot { scale: 1.12; opacity: .8; } .recs a:hover .solo { translate: 0 -8px; } }
-  .recs a.is-active :global(.dish) { scale: 1.05; } .recs a.is-active .blot { scale: 1.12; opacity: .8; } .recs a.is-active .solo { translate: 0 -8px; }
+  @media (hover: hover) { .recs a:hover :global(.dish) { scale: 1.025; } .recs a:hover .blot { scale: 1.12; opacity: .8; } .recs a:hover .solo { translate: 0 -8px; } }
+  .recs a.is-active :global(.dish) { scale: 1.025; } .recs a.is-active .blot { scale: 1.12; opacity: .8; } .recs a.is-active .solo { translate: 0 -8px; }
 
   .w-copy { display: grid; gap: var(--s4); align-content: end; justify-items: start; }
   .player { position: relative; aspect-ratio: 16 / 9; }

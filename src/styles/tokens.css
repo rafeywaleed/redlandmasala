@@ -1,8 +1,8 @@
 :root {
-  --paper: #FCF7EF; --paper-2: #F4EADA; --ink: #1E120C; --ink-muted: #655348;
-  --laterite: #AE2A17; --chilli: #D23A1E; --haldi: #F4B223; --leaf: #2C5A2E; --white: #FFFFFF; --card: #FFFFFF; --red-deep: #8E1C0E;
+  --paper: #FCF9F4; --paper-2: #F3ECE2; --ink: #241A15; --ink-muted: #66594F;
+  --laterite: #A92D20; --chilli: #D23A1E; --haldi: #F4B223; --leaf: #2C5A2E; --white: #FFFFFF; --card: #FFFFFF; --red-deep: #8E1C0E;
   --rule: color-mix(in oklab, var(--ink) 14%, transparent);
-  --font-display: "Anek Latin Variable", "Anek Telugu Variable", ui-sans-serif, sans-serif;
+  --font-display: "Hanken Grotesk Variable", "Anek Telugu Variable", ui-sans-serif, sans-serif;
   --font-body: "Hanken Grotesk Variable", "Anek Telugu Variable", ui-sans-serif, sans-serif;
   --font-telugu: "Anek Telugu Variable", "Hanken Grotesk Variable", sans-serif;
   --fs-display: clamp(2.9rem, 4.7vw + 1.5rem, 6.5rem);
@@ -13,12 +13,12 @@
   --fs-body: clamp(1rem, .19vw + .955rem, 1.125rem);
   --fs-small: clamp(.8125rem, .1vw + .79rem, .875rem);
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px; --s10: 128px;
-  --section: clamp(64px, 8vw, 128px);
-  --radius: 14px; --radius-s: 10px; --pill: 999px;
+  --section: clamp(56px, 7vw, 104px);
+  --radius: 12px; --radius-s: 10px; --pill: 999px;
   --lift: 0 24px 48px -24px rgb(27 17 12 / .35);
   --ease-out: cubic-bezier(.22,1,.36,1); --ease-in-out: cubic-bezier(.65,0,.35,1); --ease-press: cubic-bezier(.3,.7,.4,1);
   --t-press: 140ms; --t-state: 240ms; --t-hover: 280ms; --t-reveal: 560ms; --t-art: 700ms;
-  --container: 1440px; --gutter: clamp(16px, 4vw, 56px);
+  --container: 1280px; --gutter: clamp(16px, 4vw, 56px);
   --header: 64px;
 }
 @media (min-width: 1024px) { :root { --header: 76px; } }

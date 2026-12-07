@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import CardGrid from '../../components/CardGrid.astro';
+import { bySlug } from '../../data/products';
+---
+<Base lang="en" path="/prototypes/refinement/" title="Red Land refinement comparison" description="Design comparison" noindex>
+  <div class="wrap intro"><h1>Refinement comparison</h1><p>Light and dark product compositions, followed by the Telugu layout and product card interactions.</p></div>
+  <Hero lang="en" />
+  <Hero lang="en" dark />
+  <Hero lang="te" />
+  <section class="section wrap"><h2>Product discovery</h2><CardGrid lang="en" items={['ginger-garlic-paste','chicken','mirchi','hyderabadi-biryani'].map(bySlug)} /></section>
+</Base>
+<style>.intro { padding-top: calc(var(--header) + 40px); } .intro h1 { font-size: 32px; margin-bottom: 16px; } h2 { margin-bottom: 24px; }</style>

@@ -18,7 +18,7 @@ const key = `${p.name} ${p.nameTe} ${p.nameHi ?? ''} ${p.slug}`.toLowerCase();
     <H class="name"><span>{lang === 'te' ? p.nameTe : p.name}</span></H>
     <p class="alt small muted" lang={lang === 'te' ? 'en' : 'te'}>{lang === 'te' ? p.name : p.nameTe}</p>
   </a>
-  <p class="packs small muted">{sizes.length ? sizes.join(', ') : s.sizesOnReq}</p>
+  <p class="packs small muted">{sizes.length ? sizes.slice(0, 2).join(', ') + (sizes.length > 2 ? ' …' : '') : s.sizesOnReq}</p>
   <div class="buy">
     <a class="order" href={wa(s.waProduct(name, sizes[0] ?? ''))} target="_blank" rel="noopener" data-ev="whatsapp_click" data-product={p.slug}><Icon name="whatsapp" size={18} /><span>{lang === 'te' ? 'ఆర్డర్' : 'Order'}</span><span class="sr-only">{name}</span></a>
     {p.flipkart && <a class="shop" href={p.flipkart} target="_blank" rel="noopener" data-ev="store_click" data-store="Flipkart" data-product={p.slug}>Flipkart<span class="sr-only">, {name}</span></a>}
@@ -46,11 +46,11 @@ const key = `${p.name} ${p.nameTe} ${p.nameHi ?? ''} ${p.slug}`.toLowerCase();
     .card:hover { translate: 0 -4px; box-shadow: var(--lift), 0 0 0 1px var(--rule); }
     .card:hover .stage::before { opacity: .22; }
     .card:hover .halo { opacity: .6; scale: 1.04; rotate: 4deg; }
-    .card:hover .hold { translate: 0 -6px; rotate: -2deg; }
+    .card:hover .hold { translate: 0 -4px; rotate: -1deg; }
   }
   .card.is-active, .card:focus-within { box-shadow: var(--lift), 0 0 0 1px var(--rule); }
   .card.is-active .stage::before, .card:focus-within .stage::before { opacity: .22; }
   .card.is-active .halo, .card:focus-within .halo { opacity: .6; scale: 1.04; rotate: 4deg; }
-  .card.is-active .hold, .card:focus-within .hold { translate: 0 -6px; rotate: -2deg; }
+  .card.is-active .hold, .card:focus-within .hold { translate: 0 -4px; rotate: -1deg; }
   .card[hidden] { display: none; }
 </style>

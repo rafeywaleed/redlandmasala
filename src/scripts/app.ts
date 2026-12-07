@@ -1,14 +1,10 @@
 // Motion and behaviour. One clock (gsap.ticker). Everything created per page is torn down before the next swap.
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SplitText } from 'gsap/SplitText';
-import Lenis from 'lenis';
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(ScrollTrigger);
 
 let ctx: gsap.Context | undefined;
-let mm: gsap.MatchMedia | undefined;
-let lenis: Lenis | undefined;
 let cleanups: (() => void)[] = [];
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = <T extends Element = HTMLElement>(q: string, r: ParentNode = document) => Array.from(r.querySelectorAll<T>(q));
@@ -18,22 +14,43 @@ function on(el: EventTarget, ev: string, fn: (e: any) => void, opts?: AddEventLi
 
 /* hover states mirrored at the centre of the screen on touch devices */
 function centerActive() {
-  if (!matchMedia('(hover: none)').matches) return;
-  const watch = (els: Element[], root: Element | null, rootMargin: string) => {
-    if (!els.length) return;
-    const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('is-active', e.isIntersecting)), { root, rootMargin });
-    els.forEach((el) => io.observe(el)); cleanups.push(() => io.disconnect());
+  const touch = matchMedia('(any-pointer: coarse)');
+  let observer: IntersectionObserver | undefined;
+  let frame = 0;
+  const updateRails = () => {
+    frame = 0;
+    $('[data-hscroll]').forEach((rail) => {
+      const rect = rail.getBoundingClientRect();
+      const visible = rect.bottom > innerHeight * .25 && rect.top < innerHeight * .75;
+      const cards = $('[data-center]', rail).filter((el) => !(el as HTMLElement).hidden);
+      let winner: Element | undefined;
+      let distance = Infinity;
+      if (visible) cards.forEach((card) => {
+        const box = card.getBoundingClientRect();
+        const d = Math.abs((box.left + box.right) / 2 - (rect.left + rect.right) / 2);
+        if (d < distance) { distance = d; winner = card; }
+      });
+      cards.forEach((card) => card.classList.toggle('is-active', card === winner));
+    });
   };
-  watch($('[data-center]').filter((el) => !el.closest('[data-hscroll]')), null, '-40% 0px -40% 0px');
-  $('[data-hscroll]').forEach((sc) => watch($('[data-center]', sc), sc, '0px -42% 0px -42%'));
-}
-
-function smooth() {
-  if (reduced() || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  lenis = new Lenis({ lerp: 0.11 });
-  const tick = (time: number) => lenis?.raf(time * 1000);
-  lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(tick); gsap.ticker.lagSmoothing(0);
-  cleanups.push(() => { gsap.ticker.remove(tick); lenis?.destroy(); lenis = undefined; });
+  const schedule = () => { if (!frame && touch.matches) frame = requestAnimationFrame(updateRails); };
+  const setup = () => {
+    observer?.disconnect();
+    $('[data-center]').forEach((el) => el.classList.remove('is-active'));
+    if (!touch.matches) return;
+    const margin = Math.round(innerHeight * .4);
+    observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      entry.target.classList.toggle('is-active', entry.isIntersecting && !(entry.target as HTMLElement).hidden);
+    }), { rootMargin: `-${margin}px 0px -${margin}px 0px` });
+    $('[data-center]').filter((el) => !el.closest('[data-hscroll]')).forEach((el) => observer!.observe(el));
+    schedule();
+  };
+  on(window, 'resize', setup);
+  on(window, 'scroll', schedule, { passive: true });
+  $('[data-hscroll]').forEach((rail) => on(rail, 'scroll', schedule, { passive: true }));
+  on(touch, 'change', setup);
+  setup();
+  cleanups.push(() => { observer?.disconnect(); cancelAnimationFrame(frame); });
 }
 
 function chrome() {
@@ -59,85 +76,21 @@ function menu() {
     m.hidden = !v; open.setAttribute('aria-expanded', String(v));
     document.documentElement.style.overflow = v ? 'hidden' : '';
     $('main, footer, header, [data-fab]').forEach((el) => ((el as HTMLElement).inert = v));
-    if (v) { lenis?.stop(); m.querySelector<HTMLElement>('[data-menu-close]')?.focus(); } else { lenis?.start(); open.focus({ preventScroll: true }); }
+    if (v) { m.querySelector<HTMLElement>('[data-menu-close]')?.focus(); } else { open.focus({ preventScroll: true }); }
   };
   on(open, 'click', () => set(true));
   on(m.querySelector('[data-menu-close]')!, 'click', () => set(false));
-  on(document, 'keydown', (e: KeyboardEvent) => { if (e.key === 'Escape' && !m.hidden) set(false); });
-  cleanups.push(() => { document.documentElement.style.overflow = ''; });
-}
-
-function motion() {
-  mm = gsap.matchMedia();
-  mm.add('(prefers-reduced-motion: no-preference)', () => {
-    // headline lines rise out of masks
-    $('[data-split]').forEach((el) => {
-      const telugu = document.documentElement.lang === 'te';
-      SplitText.create(el, { type: 'lines', mask: 'lines', autoSplit: true, linesClass: telugu ? 'split-line te' : 'split-line',
-        onSplit: (s) => gsap.from(s.lines, { yPercent: 112, duration: 0.9, ease: 'power4.out', stagger: 0.09, delay: 0.05, scrollTrigger: { trigger: el, start: 'top 92%', once: true } }) });
-    });
-    $('[data-reveal]').forEach((el) => gsap.from(el, { opacity: 0, y: 24, duration: 0.56, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } }));
-    $('[data-stagger]').forEach((g) => gsap.from(g.children, { opacity: 0, y: 28, duration: 0.6, ease: 'power3.out', stagger: 0.06, scrollTrigger: { trigger: g, start: 'top 86%', once: true } }));
+  on(document, 'keydown', (e: KeyboardEvent) => {
+    if (m.hidden) return;
+    if (e.key === 'Escape') set(false);
+    if (e.key === 'Tab') {
+      const items = $<HTMLElement>('a[href],button,input', m).filter((el) => !el.hasAttribute('disabled'));
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+      if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+    }
   });
-}
-
-function scrollMotion() {
-  mm?.add('(prefers-reduced-motion: no-preference)', () => {
-    // painted washes bloom open
-    $('.wash').filter((el) => !el.closest('.hero, .page-head')).forEach((el) => gsap.from(el, { scale: 0.72, opacity: 0, duration: 1.2, ease: 'power2.out', scrollTrigger: { trigger: el.parentElement, start: 'top 80%', once: true } }));
-    // brush stroke reveal
-    $('[data-brush]').forEach((el) => gsap.fromTo(el, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.9, ease: 'power3.inOut', clearProps: 'clipPath', scrollTrigger: { trigger: el, start: 'top 88%', once: true } }));
-    // words ink in
-    $('[data-ink]').forEach((el) => SplitText.create(el, { type: 'words', onSplit: (s) => gsap.fromTo(s.words, { opacity: 0.52 }, { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 48%', scrub: true } }) }));
-    $('[data-drift]').forEach((el) => gsap.to(el, { yPercent: -8, ease: 'none', scrollTrigger: { trigger: el.closest('section') ?? el, start: 'top top', end: 'bottom top', scrub: true } }));
-    $('[data-rise]').forEach((g) => gsap.from(g.children, { yPercent: 40, opacity: 0, duration: 0.7, ease: 'back.out(1.4)', stagger: 0.07, scrollTrigger: { trigger: g, start: 'top 82%', once: true } }));
-  });
-  mm.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
-    $('[data-pointer]').forEach((el) => {
-      const x = gsap.quickTo(el, 'x', { duration: 0.8, ease: 'power3' }), y = gsap.quickTo(el, 'y', { duration: 0.8, ease: 'power3' });
-      on(el.closest('section')!, 'pointermove', (e: PointerEvent) => { x((e.clientX / innerWidth - 0.5) * 18); y((e.clientY / innerHeight - 0.5) * 12); });
-    });
-  });
-}
-
-/* home hero: one spice at a time; chips, swipe, pause */
-function hero() {
-  const root = document.querySelector<HTMLElement>('[data-hero]');
-  if (!root) return;
-  const slides = $('[data-slide]', root), chips = $<HTMLButtonElement>('[data-chip]', root), rail = root.querySelector<HTMLElement>('[data-chips]')!;
-  const pause = root.querySelector<HTMLButtonElement>('[data-pause]')!;
-  let at = 0, timer = 0, auto = !reduced(), visible = true;
-  const warm = (i: number) => { const s = slides[(i + slides.length) % slides.length]; s.classList.add('seen'); };
-  const show = (i: number) => {
-    at = (i + slides.length) % slides.length;
-    warm(at);
-    void slides[at].offsetWidth;
-    slides.forEach((s, n) => s.classList.toggle('on', n === at));
-    chips.forEach((c, n) => c.setAttribute('aria-pressed', String(n === at)));
-    rail.scrollTo({ left: chips[at].offsetLeft - rail.offsetLeft - (rail.clientWidth - chips[at].offsetWidth) / 2, behavior: reduced() ? 'auto' : 'smooth' });
-  };
-  const run = () => {
-    clearTimeout(timer);
-    const going = auto && visible && !document.hidden;
-    root.classList.remove('is-auto'); void root.offsetWidth; root.classList.toggle('is-auto', going);
-    if (!going) return;
-    timer = window.setTimeout(() => { show(at + 1); run(); }, 4500);
-    window.setTimeout(() => warm(at + 1), 2200);
-  };
-  // a tap or swipe restarts the clock; only the pause button stops the slideshow
-  chips.forEach((c, n) => on(c, 'click', () => { show(n); run(); }));
-  on(pause, 'click', () => { auto = !auto; pause.setAttribute('aria-pressed', String(!auto)); run(); });
-  if (!auto) pause.setAttribute('aria-pressed', 'true');
-  const stage = root.querySelector<HTMLElement>('[data-stage]')!;
-  let x0: number | null = null, swiped = false;
-  on(stage, 'pointerdown', (e: PointerEvent) => { x0 = e.clientX; swiped = false; });
-  on(stage, 'pointerup', (e: PointerEvent) => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { swiped = true; show(at + (dx < 0 ? 1 : -1)); run(); } });
-  on(stage, 'click', (e: Event) => { if (swiped) e.preventDefault(); }, { capture: true });
-  on(stage, 'dragstart', (e: Event) => e.preventDefault());
-  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }, { threshold: 0.35 });
-  io.observe(root);
-  on(document, 'visibilitychange', run);
-  cleanups.push(() => { clearTimeout(timer); io.disconnect(); });
+  cleanups.push(() => { document.documentElement.style.overflow = ''; $('main, footer, header, [data-fab]').forEach((el) => ((el as HTMLElement).inert = false)); });
 }
 
 function media() {
@@ -165,11 +118,19 @@ function catalogue() {
     const q = input.value.trim().toLowerCase(); let n = 0;
     items.forEach((i) => { const show = !q || i.dataset.name!.includes(q); i.hidden = !show; if (show) n++; });
     if (empty) empty.hidden = n > 0;
+    const count = document.querySelector<HTMLElement>('[data-count]');
+    if (count) count.textContent = `${n} ${document.documentElement.lang === 'te' ? 'ఉత్పత్తులు' : 'products'}`;
+    const url = new URL(location.href);
+    q ? url.searchParams.set('q', input.value) : url.searchParams.delete('q');
+    history.replaceState(history.state, '', url);
+    items.filter((item) => item.hidden).forEach((item) => item.classList.remove('is-active'));
     ScrollTrigger.refresh();
   };
   input.value = new URLSearchParams(location.search).get('q') ?? '';
-  if (input.value) run();
+  run();
+  on(document.querySelector('[data-clear-search]') ?? input, 'click', (e) => { if ((e.target as Element).closest('[data-clear-search]')) { input.value = ''; run(); input.focus(); } });
   let timer = 0;
+  cleanups.push(() => clearTimeout(timer));
   on(input, 'input', () => { run(); clearTimeout(timer); timer = window.setTimeout(() => input.value && track('search', { term: input.value }), 900); });
 }
 
@@ -194,12 +155,19 @@ function form() {
     const viaEmail = (e as SubmitEvent).submitter?.getAttribute('value') === 'email';
     const status = f.querySelector<HTMLElement>('[data-status]')!;
     track('generate_lead', { channel: viaEmail ? 'email' : 'whatsapp' });
-    if (f.dataset.key) {
+    if (f.dataset.key && viaEmail) {
+      if (f.dataset.pending) return;
+      f.dataset.pending = 'true';
+      const buttons = $<HTMLButtonElement>('button[type=submit]', f);
+      buttons.forEach((button) => button.disabled = true);
       try {
         data.append('access_key', f.dataset.key); data.append('subject', 'Wholesale enquiry from redlandmasala.com');
         const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: data });
         if (r.ok) { status.textContent = f.dataset.sent!; f.reset(); return; }
-      } catch { /* fall through to WhatsApp */ }
+      } catch { /* Preserve the enquiry for an email handoff. */ } finally {
+        delete f.dataset.pending;
+        buttons.forEach((button) => button.disabled = false);
+      }
     }
     status.textContent = f.dataset.opening!;
     location.href = viaEmail ? `mailto:${f.dataset.email}?subject=${encodeURIComponent('Wholesale enquiry')}&body=${encodeURIComponent(message)}` : `https://wa.me/${f.dataset.wa}?text=${encodeURIComponent(message)}`;
@@ -237,17 +205,13 @@ document.addEventListener('click', (e) => {
 
 function start() {
   document.documentElement.classList.replace('no-js', 'js');
-  smooth();
-  ctx = gsap.context(() => { chrome(); motion(); });
-  // below-the-fold effects wait for an idle moment so they never delay first paint
-  const later = () => ctx?.add(() => scrollMotion());
-  const id = 'requestIdleCallback' in window ? requestIdleCallback(later, { timeout: 1200 }) : window.setTimeout(later, 300);
-  cleanups.push(() => ('cancelIdleCallback' in window ? cancelIdleCallback(id) : clearTimeout(id)));
-  menu(); centerActive(); hero(); media(); catalogue(); sizes(); form(); analytics();
-  document.fonts.ready.then(() => ScrollTrigger.refresh());
+  // Native scrolling keeps touch and desktop input immediate.
+  ctx = gsap.context(() => { chrome(); });
+  menu(); centerActive(); media(); catalogue(); sizes(); form(); analytics();
+
 }
 function stop() {
-  mm?.revert(); ctx?.revert(); ScrollTrigger.getAll().forEach((t) => t.kill());
+  ctx?.revert(); ScrollTrigger.getAll().forEach((t) => t.kill());
   cleanups.forEach((f) => f()); cleanups = [];
 }
 document.addEventListener('astro:page-load', start);

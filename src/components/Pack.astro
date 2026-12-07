@@ -13,7 +13,7 @@ const alt = lang === 'te' ? `RedLand ${p.nameTe} ప్యాక్` : `RedLand 
   <Picture src={img} alt={alt} formats={['avif']} fallbackFormat="webp" widths={widths.filter((w) => w <= img.width + 200)} sizes={sizes} loading={eager ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} class="pack-img" pictureAttributes={{ class: 'pack' }} />
 ) : (
   <span class="pack carton" style={`--c:${p.pigment};--ci:${p.ink}`} role="img" aria-label={alt}>
-    <span class="carton-brand">RedLand</span>
+    <span class="carton-brand">Product image unavailable</span>
     <span class="carton-name" aria-hidden="true">{p.name}</span>
     <span class="carton-te" lang="te" aria-hidden="true">{p.nameTe}</span>
   </span>
