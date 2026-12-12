@@ -1,0 +1,81 @@
+---
+// Hero B: solid red with five packs standing in a row.
+import Pack from './Pack.astro';
+import Icon from './Icon.astro';
+import { bySlug, productPath } from '../data/products';
+import { t, href, pick, type Lang } from '../i18n';
+
+import { wa } from '../lib/links';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang);
+const L = <T,>(en: T, te: T) => pick(lang, en, te);
+const lineup = ['hyderabadi-biryani','ginger-garlic-paste','mirchi'];
+---
+<section class="hero on-dark">
+ <div class="wrap hero-in">
+  <div class="copy">
+   <p class="origin">{L('Kohir, Telangana  ·  Since 1994','కోహిర్, తెలంగాణ  ·  1994 నుంచి')}</p>
+   <h1>{lang==='en'?<>The taste of<br/><em>Telangana.</em></>:'తెలంగాణ రుచి.'}</h1>
+   <p class="sub">{L('From a spoonful of ginger garlic paste to the final sprinkle of biryani masala, bring RedLand to your kitchen.', 'కోహిర్ అల్లం వెల్లుల్లి పేస్ట్ నుంచి బిర్యానీ మసాలా వరకు, మీ వంటింటికి రెడ్‌ల్యాండ్ రుచులు.')}</p>
+   <div class="actions">
+    <a class="btn btn-paper" href={href(lang,'/spices/')}>{L('Explore spices','మసాలాలు చూడండి')} <span aria-hidden="true">→</span></a>
+    <a class="btn btn-line" href={wa(s.waGeneral)} data-ev="whatsapp_click"><Icon name="whatsapp"/>{s.orderWa}</a>
+   </div>
+  </div>
+  <div class="lineup">
+   <svg viewBox="0 0 600 530" class="sun" aria-hidden="true">
+    <defs><radialGradient id="heat"><stop stop-color="#ffcd59"/><stop offset="1" stop-color="#ee881f"/></radialGradient></defs>
+    <circle cx="300" cy="265" r="221" fill="url(#heat)"/>
+    <g fill="none" stroke="#ffd48a">
+    <circle cx="300" cy="265" r="230" opacity=".65"/>
+    {Array.from({length:96},(_,i)=><path transform={`rotate(${3.75*i} 300 265)`} d="M300 42Q325 138 300 265" opacity=".45"/>)}
+    {Array.from({length:48},(_,i)=><path transform={`rotate(${7.5*i} 300 265)`} d="M285 36Q300 6 315 36Q300 28 285 36M300 28v-8" opacity=".8"/>)}
+    </g>
+   </svg>
+   <div class="packs" data-pointer>
+    {lineup.map((slug,n)=><a class={`p p${n}`} href={href(lang,productPath(bySlug(slug)))}><Pack product={bySlug(slug)} lang={lang} sizes="(max-width: 799px) 39vw, 22vw" eager priority={n===1}/></a>)}
+   </div>
+  </div>
+ </div>
+</section>
+<style>
+.hero{position:relative;isolation:isolate;overflow:clip;background:radial-gradient(ellipse at 68% 45%,#d33d17,transparent 66%),linear-gradient(120deg,#83120d,#af1910);color:#fff7e6}
+.hero:after{content:"";position:absolute;inset:auto 0 -1px;height:15px;background:radial-gradient(circle at 50% 100%,var(--paper) 14px,transparent 15px) 0 0/28px 100%}
+.hero-in{display:grid;align-items:center;grid-template-columns:46% 54%;padding-block:calc(var(--header) + 3vw) clamp(66px,6vw,110px);min-height:min(86svh,940px)}
+.origin{display:flex;align-items:center;gap:14px;color:#ffda8c;letter-spacing:.16em;text-transform:uppercase;font-size:clamp(.68rem,.9vw,.9rem);font-weight:700}
+.origin:before{content:"";width:35px;height:1px;background:currentColor}
+.hero .copy h1{font-size:clamp(54px,7.1vw,113px);margin-block:24px;line-height:.99;letter-spacing:-.026em;word-spacing:.035em}
+h1 em{color:#ffcf62}
+.sub{font-size:clamp(17px,1.45vw,22px);max-width:39ch;line-height:1.52}
+.actions{margin-top:32px;display:flex;gap:12px;flex-wrap:wrap}
+.actions a{font-size:clamp(14px,1.1vw,18px);padding-inline:1.25em}
+.btn-paper span{font-size:1.35em;transition:transform .3s}
+.btn-paper:hover span{transform:translateX(4px)}
+.lineup{position:relative;aspect-ratio:600/530}
+.sun,.packs{position:absolute;inset:0;width:100%;height:100%}
+.packs:before{content:"";position:absolute;inset:81% 4% 1%;background:radial-gradient(ellipse,#47070098,transparent 67%)}
+.p{position:absolute;bottom:15%;width:35%;height:63%;transition:translate .55s var(--ease-out),rotate .5s var(--ease-out),scale .45s var(--ease-out)}
+.p0{left:3%;rotate:-14deg}
+.p2{right:3%;rotate:14deg}
+.p1{left:29%;width:42%;height:73%;bottom:10%;z-index:2}
+@media(hover:hover){.p:hover{translate:0 -5%;rotate:0deg;scale:1.05;z-index:4}}
+.p:focus-visible{z-index:5;translate:0 -4%}
+@media(prefers-reduced-motion:no-preference){
+:global(html:not(.intro-on)) .p{animation:arrive .9s var(--ease-out) backwards}
+:global(html:not(.intro-on)) .p1{animation-delay:.1s}
+:global(html:not(.intro-on)) .p2{animation-delay:.2s}
+@keyframes arrive{from{transform:translateY(42px);opacity:0}}
+}
+@media(max-width:799px){
+.hero-in{grid-template-columns:100%;text-align:center;padding-block:calc(var(--header) + 4px) 54px;min-height:0}
+.lineup{grid-row:1;width:min(94%,410px,46svh);margin:0 auto 12px}
+.hero .copy h1{font-size:clamp(52px,12.8vw,76px);margin:14px auto}
+.origin,.actions{justify-content:center}
+.origin:before{display:none}
+.sub{font-size:16px;margin:auto}
+.actions{margin-top:21px;gap:8px}
+.actions a{font-size:14px;padding-inline:12px;min-height:48px}
+}
+:global(html:lang(te)) .hero h1{line-height:1.35;letter-spacing:0}
+</style>

@@ -85,3 +85,18 @@
 }
 @keyframes vt-hold { to { opacity: 1; } }
 @keyframes vt-paint { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* Consistent product and recipe surfaces, with touch feedback. */
+html body .card[hidden]{display:none}
+body .card .stage{background:linear-gradient(160deg,#fffdf6,var(--paper))}
+body .card .name{line-height:1.2}
+body .card .buy{gap:6px}
+body .card .buy a{padding-inline:10px}
+body .card .shop{border:1px solid var(--rule)}
+body .room .title{line-height:1.2}
+body .room::after{content:"↗";position:absolute;right:14px;top:12px;font-size:20px;transition:transform .4s var(--ease-out)}
+body .room:is(:hover,:focus-visible,.is-active)::after{transform:translate(3px,-3px)}
+@media (prefers-reduced-motion:no-preference){
+ body .btn:active,body .p:active{scale:.97}
+ body .btn:focus-visible{outline-offset:4px}
+}

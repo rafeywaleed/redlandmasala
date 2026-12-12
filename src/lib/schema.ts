@@ -15,7 +15,7 @@ export const places = () => [
     geo: { '@type': 'GeoCoordinates', latitude: site.offices.hyderabad.geo.lat, longitude: site.offices.hyderabad.geo.lng } },
 ];
 export const website = (lang: Lang) => ({ '@type': 'WebSite', '@id': abs('/#site'), url: abs('/'), name: site.name, inLanguage: lang === 'te' ? 'te-IN' : 'en-IN', publisher: { '@id': abs('/#org') },
-  potentialAction: { '@type': 'SearchAction', target: abs('/spices/') + '?q={search_term_string}', 'query-input': 'required name=search_term_string' } });
+  potentialAction: { '@type': 'SearchAction', target: abs(lang === 'te' ? '/te/spices/' : '/spices/') + '?q={search_term_string}', 'query-input': 'required name=search_term_string' } });
 export const breadcrumbs = (items: [string, string][]) => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(path) })) });
 export const faqPage = (qa: [string, string][]) => ({ '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 export const graph = (...nodes: object[]) => JSON.stringify({ '@context': 'https://schema.org', '@graph': nodes.flat() }).replace(/</g, '\\u003c');

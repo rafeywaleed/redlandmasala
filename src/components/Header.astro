@@ -22,6 +22,7 @@ const te = lang === 'te';
       {design.devTools && <a class="dev" href="/prototypes/">Prototypes</a>}
     </nav>
     <div class="tools">
+      <a class="quick-find" href={href(lang,'/spices/#find')} aria-label={s.search}><Icon name="search" /></a>
       <a class="lang" href={href(other, path)} hreflang={other === 'te' ? 'te-IN' : 'en-IN'} lang={other} data-lang={other}>{other === 'te' ? 'తెలుగు' : 'English'}</a>
       <a class="btn btn-leaf head-wa" href={wa(s.waGeneral)} data-ev="whatsapp_click" rel="noopener"><Icon name="whatsapp" /><span>{s.whatsapp}</span></a>
       <button class="burger" type="button" aria-expanded="false" aria-controls="menu" data-menu-open><span></span><span></span><span class="sr-only">{s.menu}</span></button>
@@ -66,6 +67,9 @@ const te = lang === 'te';
   .site-head.over-dark:not(.is-stuck) { color: var(--paper); --logo-box: #8fbb68; }
   .site-head.is-hidden { translate: 0 -100%; }
   .site-head:focus-within { translate: 0 0; }
+  .quick-find { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; transition:background .22s; }
+  .quick-find:is(:hover,:focus-visible){background:color-mix(in srgb,currentColor 12%,transparent)}
+  @media(max-width:460px){.bar .tools{gap:2px}.bar .brand{width:clamp(88px,26vw,115px)}}
   .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); }
   .brand { display: block; width: 108px; flex: none; padding-block: var(--s2); }
   .nav { display: none; gap: clamp(16px, 2.2vw, 36px); }
@@ -83,7 +87,7 @@ const te = lang === 'te';
   .burger { width: 44px; height: 44px; display: grid; place-content: center; gap: 7px; }
   .burger span:not(.sr-only) { width: 24px; height: 1.5px; background: currentColor; }
   @media (min-width: 640px) { .head-wa { display: inline-flex; } .brand { width: 124px; } }
-  @media (min-width: 1100px) { .nav { display: flex; } .burger { display: none; } }
+  @media (min-width: 1230px) { .nav { display: flex; } .burger { display: none; } }
   .menu { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); }
   .menu[hidden] { display: none; }
   .menu-top { display: flex; align-items: center; gap: var(--s3); height: var(--header); flex: none; padding-inline: var(--gutter); border-bottom: 1px solid var(--rule); }

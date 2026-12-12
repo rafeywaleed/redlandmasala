@@ -1,3 +1,4 @@
+import { journey } from "./journey";
 // Motion and behaviour. One clock (gsap.ticker). Everything created per page is torn down before the next swap.
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -92,7 +93,7 @@ function scrollMotion() {
     $('[data-drift]').forEach((el) => gsap.to(el, { yPercent: -8, ease: 'none', scrollTrigger: { trigger: el.closest('section') ?? el, start: 'top top', end: 'bottom top', scrub: true } }));
     $('[data-rise]').forEach((g) => gsap.from(g.children, { yPercent: 40, opacity: 0, duration: 0.7, ease: 'back.out(1.4)', stagger: 0.07, scrollTrigger: { trigger: g, start: 'top 82%', once: true } }));
   });
-  mm.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
+  mm?.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
     $('[data-pointer]').forEach((el) => {
       const x = gsap.quickTo(el, 'x', { duration: 0.8, ease: 'power3' }), y = gsap.quickTo(el, 'y', { duration: 0.8, ease: 'power3' });
       on(el.closest('section')!, 'pointermove', (e: PointerEvent) => { x((e.clientX / innerWidth - 0.5) * 18); y((e.clientY / innerHeight - 0.5) * 12); });
@@ -162,13 +163,18 @@ function catalogue() {
   if (!input) return;
   const items = $('[data-name]'), empty = document.querySelector<HTMLElement>('[data-empty]');
   const run = () => {
-    const q = input.value.trim().toLowerCase(); let n = 0;
-    items.forEach((i) => { const show = !q || i.dataset.name!.includes(q); i.hidden = !show; if (show) n++; });
+    const q = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean); let n = 0;
+    items.forEach((i) => { const show = q.every(term => i.dataset.name!.includes(term)); i.hidden = !show; if (show) n++; });
     if (empty) empty.hidden = n > 0;
+    const count = document.querySelector<HTMLElement>('[data-count]');
+    if(count) count.textContent = q.length && n ? (document.documentElement.lang === 'te' ? n+' ఉత్పత్తులు' : n+(n===1?' product':' products')) : '';
     ScrollTrigger.refresh();
   };
   input.value = new URLSearchParams(location.search).get('q') ?? '';
   if (input.value) run();
+  if(location.hash === '#find') input.focus();
+  const clear = document.querySelector<HTMLElement>('[data-clear]');
+  if(clear) on(clear,'click',()=>{input.value='';run();input.focus()});
   let timer = 0;
   on(input, 'input', () => { run(); clearTimeout(timer); timer = window.setTimeout(() => input.value && track('search', { term: input.value }), 900); });
 }
@@ -221,7 +227,7 @@ function analytics() {
     w.gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
     w.gtag('js', new Date()); w.gtag('config', id, { send_page_view: false });
     const load = () => { const s = document.createElement('script'); s.async = true; s.src = `https://www.googletagmanager.com/gtag/js?id=${id}`; document.head.append(s); };
-    'requestIdleCallback' in window ? requestIdleCallback(load, { timeout: 4000 }) : setTimeout(load, 2500);
+    typeof requestIdleCallback === 'function' ? requestIdleCallback(load, { timeout: 4000 }) : setTimeout(load, 2500);
   }
   track('page_view', { page_location: location.href, page_title: document.title });
   const note = document.querySelector<HTMLElement>('[data-notice]');
@@ -241,9 +247,9 @@ function start() {
   ctx = gsap.context(() => { chrome(); motion(); });
   // below-the-fold effects wait for an idle moment so they never delay first paint
   const later = () => ctx?.add(() => scrollMotion());
-  const id = 'requestIdleCallback' in window ? requestIdleCallback(later, { timeout: 1200 }) : window.setTimeout(later, 300);
+  const id = typeof requestIdleCallback === 'function' ? requestIdleCallback(later, { timeout: 1200 }) : window.setTimeout(later, 300);
   cleanups.push(() => ('cancelIdleCallback' in window ? cancelIdleCallback(id) : clearTimeout(id)));
-  menu(); centerActive(); hero(); media(); catalogue(); sizes(); form(); analytics();
+  menu(); centerActive(); hero(); const scene = document.querySelector<HTMLElement>(".journey"); if(scene) cleanups.push(journey(scene)); media(); catalogue(); sizes(); form(); analytics();
   document.fonts.ready.then(() => ScrollTrigger.refresh());
 }
 function stop() {

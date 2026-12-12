@@ -13,12 +13,12 @@ const chosen = html[def] !== undefined ? def : keys[0];
 <div data-lab-slot={name} data-v={chosen} style="display: contents" set:html={html[chosen] ?? ''} />
 {design.devTools && keys.map((k) => <template data-lab-alt={`${name}:${k}`} set:html={html[k]} />)}
 {design.devTools && (
-  <script define:vars={{ name }} data-astro-rerun>
+  <script define:vars={{ axis: name }} data-astro-rerun>
     {
-      const slot = document.querySelector('[data-lab-slot="' + name + '"]');
-      const want = document.documentElement.getAttribute('data-lab-' + name);
+      const slot = document.querySelector('[data-lab-slot="' + axis + '"]');
+      const want = document.documentElement.getAttribute('data-lab-' + axis);
       if (slot && want && slot.dataset.v !== want) {
-        const t = document.querySelector('template[data-lab-alt="' + name + ':' + want + '"]');
+        const t = document.querySelector('template[data-lab-alt="' + axis + ':' + want + '"]');
         if (t) { slot.replaceChildren(t.content.cloneNode(true)); slot.dataset.v = want; }
       }
     }

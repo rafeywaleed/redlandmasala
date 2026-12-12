@@ -19,7 +19,8 @@ const { lang } = Astro.props;
         const read = (store, key) => { try { return window[store].getItem(key); } catch { return null; } };
         const choice = (dev && (q.get('intro') || read('localStorage', 'rl-intro'))) || el.dataset.default;
         const forced = q.has('replay');
-        if (choice !== 'minimal' || q.has('preview')) return;
+        let hero = q.get('hero') || read('localStorage','rl-hero');
+        if (location.hash || !['minimal','original'].includes(choice) || q.has('preview') || (!forced && hero === 'e')) return;
         if (!forced && (read('sessionStorage', 'rl-intro-seen') || matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
         try { sessionStorage.setItem('rl-intro-seen', '1'); } catch {}
         const frame = el.querySelector('iframe'), skip = el.querySelector('button'), root = document.documentElement;
@@ -29,16 +30,16 @@ const { lang } = Astro.props;
           if (done) return; done = true;
           removeEventListener('message', hear); removeEventListener('keydown', key);
           root.classList.remove('intro-on'); behind().forEach((n) => (n.inert = false));
-          el.classList.add('out'); setTimeout(() => { el.hidden = true; frame.removeAttribute('src'); }, 550);
+          if (el.contains(document.activeElement)) document.querySelector('a.brand')?.focus({preventScroll:true}); el.classList.add('out'); setTimeout(() => { el.hidden = true; frame.removeAttribute('src'); }, 550);
         };
-        const hear = (e) => { if (e.origin === location.origin && e.data === 'redland-intro-done') end(); };
+        const hear = (e) => { if (e.source === frame.contentWindow && e.origin === location.origin && e.data === 'redland-intro-done') end(); };
         const key = (e) => { if (e.key === 'Escape') end(); };
         el.hidden = false; root.classList.add('intro-on');
         addEventListener('message', hear); addEventListener('keydown', key); skip.addEventListener('click', end);
-        frame.src = '/intro/index.html?embed'; // full file name: the dev server has no folder index for public/
+        frame.src = (choice === 'original' ? '/intro/original.html' : '/intro/index.html') + '?embed' + (root.lang === 'te' ? '&te' : ''); // full file name: the dev server has no folder index for public/
         const lock = () => { if (!done) { behind().forEach((n) => (n.inert = true)); el.focus({ preventScroll: true }); } };
         document.readyState === 'loading' ? addEventListener('DOMContentLoaded', lock, { once: true }) : lock();
-        setTimeout(end, 20000);
+        setTimeout(end, choice === "original" ? 12500 : 7800);
       })();
     </script>
   </Fragment>

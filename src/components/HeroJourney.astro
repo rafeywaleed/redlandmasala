@@ -1,0 +1,78 @@
+---
+import {href, pick, type Lang} from '../i18n';
+interface Props {lang:Lang}
+const {lang}=Astro.props;
+const L=(a:string,b:string)=>pick(lang,a,b);
+const groups=[
+ ['powders',L('Powders','పొడులు'),L('Red chillies','ఎర్ర మిరపకాయలు')],
+ ['pastes',L('Pastes','పేస్ట్‌లు'),L('Ginger & garlic','అల్లం వెల్లుల్లి')],
+ ['masalas',L('Masalas & blends','మసాలాలు & మిశ్రమాలు'),L('Whole spices','సుగంధ ద్రవ్యాలు')]
+];
+---
+<section class="journey" aria-label={L('Explore our range','మా ఉత్పత్తులు')}>
+ <div class="scene">
+  <div class="opening">
+   <div class="origin">{L('Kohir, Telangana  ·  Since 1994','కోహిర్, తెలంగాణ  ·  1994 నుంచి')}</div>
+   <h1>{lang==='en'?<>From whole spices <em>to your kitchen.</em></>:'సుగంధ ద్రవ్యాల నుంచి మీ వంటింటికి.'}</h1>
+  </div>
+  <div class="lanes">
+   {groups.map(([slug,name,ingredient])=>
+    <a class="lane" href={href(lang,'/spices/'+slug+'/')}>
+     <span class="surface"></span>
+     <span class="ingredient">{ingredient}</span>
+     <canvas aria-hidden="true"></canvas>
+     <span class="category">{name}<span aria-hidden="true">↗</span></span>
+    </a>)}
+  </div>
+  <div class="steps">
+   {[[0,L('Whole','ముడి')],[.34,L('Grind','నూరడం')],[.6,L('Fill','నింపడం')],[1,L('Seal','ప్యాక్')]].map(([n,label])=><button type="button" data-step={n}>{label}</button>)}
+  </div>
+  <button class="hint" type="button" data-step="1">{L('Scroll to fill the packs','స్క్రోల్ చేయండి')} ↓</button>
+ </div>
+</section>
+<style>
+.journey{height:164svh;position:relative;background:radial-gradient(ellipse at 50% 26%,#fffdf5,transparent 72%),var(--paper);color:#421c12;--reveal:0;--fade:1}
+.scene{position:sticky;top:0;height:100svh;min-height:490px;padding-top:var(--header);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.opening{text-align:center;padding:0 12px}
+.origin,.hint,.ingredient{font:700 clamp(10px,.84vw,14px)/1.3 var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:#973620}
+.origin{display:flex;align-items:center;justify-content:center;gap:14px}
+.origin:before,.origin:after{content:'';width:34px;height:1px;background:#dba063}
+.journey h1{font-size:clamp(36px,min(5.2vw,7.4svh),92px);margin:1.6svh 0 2svh;letter-spacing:-.035em;word-spacing:.05em}
+h1 em{color:#ae2d15}
+.lanes{width:min(94vw,1320px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.55vw,26px);height:clamp(305px,58svh,720px)}
+.lane{position:relative;isolation:isolate;display:block;text-decoration:none;--tint:#f6d6c1;--dark:#962516}
+.lane:nth-child(2){--tint:#f5dfaa;--dark:#71400e}
+.lane:last-child{--tint:#e0e6c6;--dark:#38502a}
+.surface{position:absolute;inset:calc(47% - var(--reveal)*30%) 0 0;border-radius:clamp(16px,2.3vw,34px);background:linear-gradient(145deg,color-mix(in srgb,var(--tint),white 40%),var(--tint));z-index:-2;transition:box-shadow .35s}
+.surface:after{content:'';position:absolute;inset:6px;border:1px solid #ffffff99;border-radius:inherit}
+.ingredient,.category{position:absolute;display:flex;width:100%;align-items:center;justify-content:center;color:var(--dark);text-align:center}
+.ingredient{top:0;opacity:var(--fade)}
+.category{font:550 clamp(19px,2.15vw,35px)/1.1 var(--font-display);letter-spacing:-.035em;bottom:0;height:16%;gap:10px;padding:0 5px}
+.category span{font:400 .7em system-ui;transition:transform .3s}
+canvas{width:100%;height:84%;position:absolute;top:0;left:0;pointer-events:none}
+.lane:is(:hover,:focus-visible) .surface{box-shadow:0 14px 28px -19px #61200077}
+.lane:is(:hover,:focus-visible) .category span{transform:translate(3px,-3px)}
+.steps{display:flex;align-items:center;margin-top:1.6svh;gap:8px}
+.steps button{color:#664432;min-height:44px;font-weight:600;font-size:14px;padding-inline:12px;position:relative}
+.steps button:before{content:'';position:absolute;inset:6px 0;border-radius:30px;z-index:-1}
+.steps button[aria-pressed=true]{color:white}
+.steps button[aria-pressed=true]:before{background:#972715}
+.hint{min-height:38px;opacity:var(--fade)}
+@media(max-width:740px){
+.journey h1{font-size:clamp(32px,8.3vw,52px);line-height:1.06;margin:2svh 0 3.4svh}
+h1 em{display:block}
+.lanes{width:96vw;height:clamp(282px,min(53svh,99vw),510px)}
+.category{font-size:clamp(14px,3.7vw,20px);flex-direction:column;gap:2px;height:19%;padding:0 3px}
+.category span{font-size:14px}
+canvas{height:81%}
+.ingredient{font-size:clamp(10px,2.5vw,14px);text-transform:none;letter-spacing:0}
+.surface:after{inset:3px}
+.steps button{font-size:13px;padding-inline:10px}
+}
+@media(max-height:530px),(prefers-reduced-motion:reduce){
+.journey{height:auto;--reveal:1;--fade:0}
+.scene{position:relative;height:auto;padding-block:calc(var(--header) + 30px) 10px;min-height:0}
+.steps,.hint{display:none}
+.lanes{height:clamp(265px,38vw,520px)}
+}
+</style>

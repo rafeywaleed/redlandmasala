@@ -1,6 +1,8 @@
 ---
 // Renders the chosen home hero. With dev tools on, the others wait in <template> tags and the
 // browser's own choice (or ?hero=a) swaps one in before first paint.
+import HeroSun from './HeroSun.astro';
+import HeroJourney from './HeroJourney.astro';
 import HeroVideo from './HeroVideo.astro';
 import HeroLineup from './HeroLineup.astro';
 import HeroStage from './HeroStage.astro';
@@ -8,7 +10,7 @@ import { design, type HeroId } from '../config/design';
 import type { Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const all = { a: HeroVideo, b: HeroLineup, c: HeroStage };
+const all = { a: HeroVideo, b: HeroLineup, c: HeroStage, d: HeroSun, e: HeroJourney };
 const Chosen = all[design.hero];
 const others = (Object.keys(all) as HeroId[]).filter((k) => k !== design.hero).map((k) => ({ k, H: all[k] }));
 ---
@@ -32,4 +34,9 @@ const others = (Object.keys(all) as HeroId[]).filter((k) => k !== design.hero).m
 <style is:global>
   html.preview, html.preview body { overflow: hidden; }
   html.preview [data-fab] { display: none; }
+  [data-hero-slot][data-variant="e"] ~ [data-lab-slot="cats"] {display:none!important}
+  html:has([data-variant="e"]) .site-head.over-dark:not(.is-stuck){color:var(--ink);--logo-box:#5c8a3a;background:var(--paper)}
+  html:has([data-variant="e"]) .site-head.is-hidden{translate:0 0}
+  html:has([data-variant="e"]) body:has(.journey.in-view) [data-fab]{visibility:hidden}
+  html.preview:has([data-variant="e"]), html.preview:has([data-variant="e"]) body{overflow-y:auto}
 </style>

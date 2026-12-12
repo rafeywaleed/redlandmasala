@@ -26,7 +26,7 @@ export const getStaticPaths = () => (design.devTools ? [{ params: { proto: undef
           <li class="card" data-card="hero" data-id={o.id}>
             <div class="info"><h3>{o.name}</h3><p>{o.note}</p></div>
             <div class="frame"><iframe src={`/?hero=${o.id}&preview=1`} title={`Preview of ${o.name}`} loading="lazy"></iframe></div>
-            <div class="act"><button type="button" class="btn btn-primary use" data-use>Use this</button><a class="tlink" href={`/?hero=${o.id}`} target="_blank" rel="noopener">Open full page</a></div>
+            <div class="act"><button type="button" class="btn btn-primary use" data-use>Use this</button><a class="tlink" href={`/?hero=${o.id}&intro=none`} target="_blank" rel="noopener">Open full page</a></div>
           </li>
         ))}
       </ul>
@@ -38,10 +38,10 @@ export const getStaticPaths = () => (design.devTools ? [{ params: { proto: undef
         {introOptions.map((o) => (
           <li class="card" data-card="intro" data-id={o.id}>
             <div class="info"><h3>{o.name}</h3><p>{o.note}</p></div>
-            {o.id === 'minimal'
-              ? <div class="screen"><iframe src="/intro/index.html" title="Preview of the minimal intro" loading="lazy"></iframe></div>
+            {o.id !== 'none'
+              ? <div class="screen"><iframe src={o.id === 'original' ? '/intro/original.html' : '/intro/index.html'} title={o.name} loading="lazy"></iframe></div>
               : <div class="screen empty"><span>Hero shows at once</span></div>}
-            <div class="act"><button type="button" class="btn btn-primary use" data-use>Use this</button>{o.id === 'minimal' && <a class="tlink" href="/?intro=minimal&replay" data-astro-reload>Play it on the home page</a>}</div>
+            <div class="act"><button type="button" class="btn btn-primary use" data-use>Use this</button>{o.id !== 'none' && <a class="tlink" href={`/?intro=${o.id}&replay`} data-astro-reload>Play it on the home page</a>}</div>
           </li>
         ))}
       </ul>
@@ -102,7 +102,7 @@ export const getStaticPaths = () => (design.devTools ? [{ params: { proto: undef
       const st = readLab();
       lab.querySelectorAll<HTMLInputElement>('[data-axis] input').forEach((i) => { i.checked = st[i.name.slice(4)] === i.value; });
       const q = Object.entries(st).map(([k, v]) => k + ':' + v).join(',');
-      const want = '/?lab=' + q;
+      const want = '/?intro=none&hero=d&lab=' + q;
       if (sframe.dataset.q !== q) { sframe.dataset.q = q; sframe.src = want; }
     };
     sframe.addEventListener('load', () => {

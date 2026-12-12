@@ -1,16 +1,18 @@
 // Design choices for the home page.
 // devTools: adds "Prototypes" to the menu and lets you try other designs in your own browser.
 //           Set it to false before launch; only the hero and intro named below are then built.
-export type HeroId = 'a' | 'b' | 'c';
-export type IntroId = 'none' | 'minimal';
+export type HeroId = 'a' | 'b' | 'c' | 'd' | 'e';
+export type IntroId = 'none' | 'minimal' | 'original';
 
 export const design: { devTools: boolean; hero: HeroId; intro: IntroId } = {
   devTools: true,
-  hero: 'b',
-  intro: 'none',
+  hero: 'd',
+  intro: 'minimal',
 };
 
 export const heroOptions: { id: HeroId; name: string; note: string }[] = [
+  { id: 'e', name: 'E. From whole to packed', note: 'Scroll through three ingredients becoming three products. Try the stage buttons to jump between steps.' },
+  { id: 'd', name: 'D. Telangana sun', note: 'Three signature packs against a saffron sun, with direct links to each product.' },
   { id: 'a', name: 'A. Video', note: 'The first version: your video footage, a serif headline and earthy colours.' },
   { id: 'b', name: 'B. Red line-up', note: 'Solid red with five packs in a row, ginger garlic paste among them.' },
   { id: 'c', name: 'C. Spice stage', note: 'One product at a time on red stone, ginger garlic paste first. Moves by itself.' },
@@ -18,19 +20,20 @@ export const heroOptions: { id: HeroId; name: string; note: string }[] = [
 
 export const introOptions: { id: IntroId; name: string; note: string }[] = [
   { id: 'none', name: 'No intro', note: 'The page opens straight on the hero.' },
-  { id: 'minimal', name: 'Minimal white animation', note: 'About 9 seconds, once per visit, with a skip button: ginger, garlic and spices turn into the logo.' },
+  { id: 'original', name: 'Original white animation', note: 'The original pestle, chilli, turmeric and pepper sequence.' },
+  { id: 'minimal', name: 'Mortar and spices', note: 'About 5.5 seconds, once per visit, with a skip button: ginger, garlic and spices turn into the logo.' },
 ];
 
 // ───── Design lab: every other choice the home page and the whole site can switch between.
 // Each axis is stored per browser (key rl-lab) while devTools is on. `def` is what every visitor gets.
 export type LabAxis = { key: string; title: string; why: string; def: string; options: { id: string; name: string; note: string }[] };
 export const labAxes: LabAxis[] = [
-  { key: 'type', title: 'Fonts', def: 'a', why: 'Headings carry the brand. Telugu always uses Anek Telugu.', options: [
+  { key: 'type', title: 'Fonts', def: 'b', why: 'Headings carry the brand. Telugu always uses Anek Telugu.', options: [
     { id: 'a', name: 'A. Anek + Hanken', note: 'Current. Clean, friendly sans, same family in English and Telugu.' },
     { id: 'b', name: 'B. Fraunces serif', note: 'Warm editorial serif for headings, the look of premium food brands and cookbooks.' },
     { id: 'c', name: 'C. Bricolage bold', note: 'Characterful, chunky grotesk. Loud on shelves, great on phones.' },
   ] },
-  { key: 'pal', title: 'Colours', def: 'a', why: 'Red stays the brand. The rest changes the mood.', options: [
+  { key: 'pal', title: 'Colours', def: 'b', why: 'Red stays the brand. The rest changes the mood.', options: [
     { id: 'a', name: 'A. Current', note: 'Cream paper, laterite red, turmeric yellow.' },
     { id: 'b', name: 'B. Kumkum and cream', note: 'Deeper red, richer saffron, softer cream. More premium.' },
     { id: 'c', name: 'C. Fresh market', note: 'Brighter red and leaf green on warm white. Lighter, more everyday.' },

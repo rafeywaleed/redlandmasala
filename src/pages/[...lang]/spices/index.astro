@@ -22,15 +22,22 @@ const title = L('All spices and masalas', 'అన్ని మసాలాలు
         <a href={href(lang, '/spices/')} aria-current="page">{s.all}</a>
         {categories.map((c) => <a href={href(lang, `/spices/${c.slug}/`)}>{L(c.name, c.nameTe)}</a>)}
       </nav>
-      <label class="search"><Icon name="search" /><span class="sr-only">{s.search}</span><input type="search" data-search placeholder={s.search} autocomplete="off" /></label>
+      <label class="search"><Icon name="search" /><span class="sr-only">{s.search}</span><input type="search" id="find" data-search placeholder={s.search} autocomplete="off" /></label>
     </div>
   </PageHead>
   <div class="wrap list">
+    <p class="count" role="status" data-count></p>
     <CardGrid items={products} lang={lang} level="h2" stagger={false} eager={4} />
-    <p class="lead empty" data-empty hidden role="status">{s.noResults}</p>
+    <p class="lead empty" data-empty hidden role="status">{s.noResults} <button type="button" data-clear>{L('Clear search','శోధన తొలగించండి')}</button></p>
   </div>
 </Base>
 <style>
+  #find {scroll-margin-top:calc(var(--header) + 32px)}
+  .count:not(:empty){margin-bottom:20px;font-weight:600}
+  .empty button{text-decoration:underline;min-height:44px}
+  .tools .search{background:var(--card);border:1px solid var(--rule);border-radius:28px;padding-inline:18px;max-width:100%}
+  .tools .search:focus-within{outline:2px solid var(--laterite);outline-offset:2px}
+  @media(max-width:540px){.tools .filters{gap:5px}.tools .filters a{padding-inline:10px;font-size:14px}}
   .tools { display: flex; flex-wrap: wrap; gap: var(--s4); justify-content: space-between; align-items: center; margin-top: var(--s7); }
   .filters { display: flex; flex-wrap: wrap; gap: var(--s2); }
   .filters a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--s4); border: 1px solid color-mix(in oklab, var(--ink) 40%, transparent); border-radius: var(--pill); text-decoration: none; }
