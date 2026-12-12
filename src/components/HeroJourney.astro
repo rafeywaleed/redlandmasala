@@ -21,13 +21,13 @@ const groups=[
      <span class="surface"></span>
      <span class="ingredient">{ingredient}</span>
      <canvas aria-hidden="true"></canvas>
-     <span class="category">{name}<span aria-hidden="true">↗</span></span>
+     <span class="category">{name}<span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 14L14 2M3 2H14V13"/></svg></span></span>
     </a>)}
   </div>
   <div class="steps">
    {[[0,L('Whole','ముడి')],[.34,L('Grind','నూరడం')],[.6,L('Fill','నింపడం')],[1,L('Seal','ప్యాక్')]].map(([n,label])=><button type="button" data-step={n}>{label}</button>)}
   </div>
-  <button class="hint" type="button" data-step="1">{L('Scroll to fill the packs','స్క్రోల్ చేయండి')} ↓</button>
+  <button class="hint" type="button" data-step="1">{L('Scroll to fill the packs','స్క్రోల్ చేయండి')} <svg width="12" height="15" viewBox="0 0 12 15" fill="none" stroke="currentColor" style="display:inline"><path d="M6 1V14M1 9L6 14L11 9"/></svg></button>
  </div>
 </section>
 <style>
@@ -43,7 +43,7 @@ h1 em{color:#ae2d15}
 .lane{position:relative;isolation:isolate;display:block;text-decoration:none;--tint:#f6d6c1;--dark:#962516}
 .lane:nth-child(2){--tint:#f5dfaa;--dark:#71400e}
 .lane:last-child{--tint:#e0e6c6;--dark:#38502a}
-.surface{position:absolute;inset:calc(47% - var(--reveal)*30%) 0 0;border-radius:clamp(16px,2.3vw,34px);background:linear-gradient(145deg,color-mix(in srgb,var(--tint),white 40%),var(--tint));z-index:-2;transition:box-shadow .35s}
+.surface{position:absolute;inset:calc(42% - var(--reveal)*25%) 0 0;border-radius:clamp(16px,2.3vw,34px);background:linear-gradient(145deg,color-mix(in srgb,var(--tint),white 40%),var(--tint));z-index:-2;transition:box-shadow .35s}
 .surface:after{content:'';position:absolute;inset:6px;border:1px solid #ffffff99;border-radius:inherit}
 .ingredient,.category{position:absolute;display:flex;width:100%;align-items:center;justify-content:center;color:var(--dark);text-align:center}
 .ingredient{top:0;opacity:var(--fade)}
@@ -67,6 +67,9 @@ h1 em{display:block}
 canvas{height:81%}
 .ingredient{font-size:clamp(10px,2.5vw,14px);text-transform:none;letter-spacing:0}
 .surface:after{inset:3px}
+.category svg{width:10px;height:10px}
+.lane .surface{top:calc(52% - var(--reveal)*19%)}
+.lanes{height:clamp(290px,min(53svh,88vw),490px)}
 .steps button{font-size:13px;padding-inline:10px}
 }
 @media(max-height:530px),(prefers-reduced-motion:reduce){

@@ -5,10 +5,22 @@ const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
 const pi=Math.PI;
 type Images=Record<string,HTMLImageElement>;
 const assets=['spices','chilli','jar','garam','haldi','rai','side','ginger-garlic-paste-premium','ginger-garlic-paste-gold','potli','chicken'];
+// Remove the pale studio matte once on decode, before compositing on cream.
+const prepared=new WeakMap<HTMLImageElement,HTMLCanvasElement>();
+function prepare(im:HTMLImageElement){
+ const off=document.createElement('canvas');off.width=im.naturalWidth;off.height=im.naturalHeight;
+ const ctx=off.getContext('2d')!;ctx.drawImage(im,0,0);
+ const pixels=ctx.getImageData(0,0,off.width,off.height),d=pixels.data;
+ for(let n=0;n<d.length;n+=4){
+  const min=Math.min(d[n],d[n+1],d[n+2]);
+  d[n+3]=255*(1-step(min,216,247))*step(d[n+3],75,205)
+ }
+ ctx.putImageData(pixels,0,0);prepared.set(im,off)
+}
 function paint(g:CanvasRenderingContext2D,imgs:Images,i:number,h:number,t:number){
  const jar=i===1,seal=step(t,.74,.88),fan=step(t,.83,.99),fill=step(t,.415,.76);
- const size=Math.min(jar?285:238,h*.535)*(1+.35*fan);
- const bottom=h-10,top=bottom-size,raw=h*.29;
+ const size=Math.min(jar?302:250,h*.48)*(1+.38*fan);
+ const bottom=h-10,top=bottom-size,raw=h*.272;
  const mouth=top+size*(jar?.117:i===0?.058:.05);
  function at(x:number,y:number,r:number,alpha:number,fn:()=>void){
   if(alpha<=0)return;
@@ -30,8 +42,8 @@ function paint(g:CanvasRenderingContext2D,imgs:Images,i:number,h:number,t:number
  if(fan>0){
   const names=[['haldi','rai'],['ginger-garlic-paste-gold','side','ginger-garlic-paste-premium'],['chicken','potli']][i];
   names.forEach((name,n)=>{
-   const offset=(jar?[-1,.97,.58]:[-1,1])[n],b=size*(jar&&n===2?.64:.74);
-   at(offset*fan*Math.min(107,size*.45),bottom-10,offset*fan*.17,fan,()=>{
+   const offset=(jar?[-1,.97,.58]:[-1,1])[n],b=Math.min(218,size*(jar&&n===2?.60:.72));
+   at(offset*fan*Math.min(jar?83:76,size*.36),bottom-10,offset*fan*.115,fan,()=>{
     if(name==='haldi'||name==='potli'){
      g.scale(b/650,b/650);
      photo(name,1600,1066,'M250 218L746 213L742 253L715 282L721 339L703 535L720 680L711 752L757 831V847H264V832L304 768L293 721L305 591L295 522L308 475L278 320L286 280L250 244Z',-505,-858,1600,1066)
@@ -62,26 +74,31 @@ function paint(g:CanvasRenderingContext2D,imgs:Images,i:number,h:number,t:number
  if(jar&&t>.18&&t<.79){
   const u=step(t,.18,.38),flow=step(t,.33,.46),tail=step(t,.66,.79);
   const y=raw+tail*(mouth-raw),end=mix(raw,mouth+size*.89*(1-fill),flow);
-  const r=Math.max(0,Math.min(56,h*.125)*u*(1-step(t,.42,.71)));
-  const cream=g.createLinearGradient(-24,0,24,0);
-  cream.addColorStop(0,'#c78842');cream.addColorStop(.42,'#ffe1a1');cream.addColorStop(1,'#d39a50');
+  const r=Math.max(0,Math.min(61,h*.126)*u*Math.sqrt(1-step(t,.43,.71)));
+  const center=(f:number)=>Math.sin(f*pi)*(Math.sin(f*5+t*20)*9+Math.sin(t*24)*12);
+  const cream=g.createLinearGradient(-Math.max(18,r),0,Math.max(18,r),0);
+  cream.addColorStop(0,'#d59d50');cream.addColorStop(.42,'#ffe1a1');cream.addColorStop(1,'#d39a50');
   g.fillStyle=cream;g.beginPath();
   for(const side of [-1,1])for(let j=0;j<=38;j++){
    const f=side<0?j/38:1-j/38;
-   const w=(Math.min(15,h*.037)+r*.23*(1-f)+Math.sin(f*15-t*55)*1.8)*flow*(1-tail);
-   g.lineTo(side*w+Math.sin(f*7+t*27)*w*.25,mix(y,end,f))
+   const w=(Math.min(17,h*.027)+r*.49*(1-f)**5+Math.sin(f*14-t*48)*1.7+5*f**5)*flow*(1-tail);
+   g.lineTo(side*w+center(f),mix(y,end,f))
   }
   g.fill();
+  for(let n=0;n<105;n++){
+   const f=(n*.618+t*4)%1,w=flow*(1-tail)*Math.min(14,h*.023);
+   if(flow>.2)oval(w*Math.sin(n*13)*.8+center(f),mix(y,end,f),w*.07,w*.105,'#98532260')
+  }
   if(r>0){g.fillStyle=cream;g.beginPath();for(let k=0;k<=100;k++){
-   const a=k*pi/50,b=r*(1+.066*Math.sin(a*5+t*46));g.lineTo(Math.cos(a)*b,y+Math.sin(a)*b*.84)
-  }g.fill();for(let j=0;j<64;j++){const a=j*5+t*13;oval(Math.cos(a)*r*j/70,y+Math.sin(a)*r*j/90,r*.023,r*.017,'#97612280')}}
+   const a=k*pi/50,b=r*(1+.066*Math.sin(a*5+t*46));g.lineTo(Math.cos(a)*b,y+Math.sin(a)*b*.69)
+  }g.fill();for(let j=0;j<64;j++){const a=j*5+t*13;oval(Math.cos(a)*r*j/70,y+Math.sin(a)*r*j/106,r*.029,r*.022,'#97612280')}}
  }
- const art=imgs.spices;
- const scale=Math.min(240,h*.39);
+ const art=prepared.get(imgs.spices);
+ const scale=Math.min(278,h*.392);
  const turn=step(t,.01,.325);
  function sprite(k:number,x:number,y:number,w:number,rot:number,a:number){
-  if(!art?.naturalWidth)return;
-  const b=art.naturalWidth/3;
+  if(!art?.width)return;
+  const b=art.width/3;
   at(x,y,rot,a,()=>g.drawImage(art,k%3*b+1,Math.floor(k/3)*b+1,b-2,b-2,-w/2,-w/2,w,w))
  }
  if(jar){
@@ -97,12 +114,12 @@ function paint(g:CanvasRenderingContext2D,imgs:Images,i:number,h:number,t:number
    const palette=i?['#693311','#a74a0a','#d57815','#dda449']:['#b12008','#eb3e09','#891003','#ff7520'];
    let seed=444;
    const rnd=()=> (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296;
-   for(let j=0;j<740;j++){
+   for(let j=0;j<1050;j++){
     const a=rnd()*pi*2,d=rnd(),delay=rnd(),v=step(t,.08+.12*delay,.34),f=clamp((t-.32-delay*.29)/.16);
     const spin=a+v*4+f*2,rx=scale*(.16+Math.sin(v*pi)*.29)*d;
-    const x=Math.cos(spin)*rx*(1-f)+Math.sin(a)*scale*.047*f;
+    const x=Math.cos(spin)*rx*(1-f)+Math.sin(a)*scale*.047*f+Math.sin(f*pi)*Math.sin(t*27+f*4)*scale*.06;
     const y=raw+Math.sin(spin)*rx*.72*(1-f)+f*f*(mouth-raw+6);
-    const sz=(.8+rnd()*2.4)*Math.min(1.3,scale/138)*step(v,0,.43);
+    const sz=(1+rnd()*2.7)*Math.min(1.6,scale/138)*step(v,0,.43);
     if(f===1||!sz)continue;
     g.fillStyle=palette[j%4];g.fillRect(x,y,sz,sz*.88)
    }
@@ -141,13 +158,14 @@ export function mount(root:HTMLElement){
  const buttons=Array.from(root.querySelectorAll<HTMLButtonElement>('[data-step]'));
  const imgs:Images={};
  const reduced=matchMedia('(prefers-reduced-motion:reduce), (max-height:530px)');
- let frame=0,active=true;
+ let frame=0,active=true,previous=-1;
  function draw(){
   frame=0;
   const rect=root.getBoundingClientRect(),range=rect.height-root.firstElementChild!.clientHeight;
   const t=reduced.matches||range<=0?1:clamp(-rect.top/range);
   root.classList.toggle('in-view',rect.bottom>innerHeight*.6&&rect.top<innerHeight);
-  if(rect.bottom<0||rect.top>innerHeight)return;
+  if(rect.bottom<0||rect.top>innerHeight||previous===t)return;
+  previous=t;
   root.style.setProperty('--reveal',String(step(t,.77,1)));
   root.style.setProperty('--fade',String(1-step(t,.03,.22)));
   buttons.slice(0,4).forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===(t<.18?0:t<.45?1:t<.78?2:3))));
@@ -162,7 +180,7 @@ export function mount(root:HTMLElement){
  }
  function schedule(){if(active&&!frame)frame=requestAnimationFrame(draw)}
  for(const key of assets){
-  const im=new Image();im.decoding='async';im.onload=schedule;im.src='/journey/'+key+'.webp';imgs[key]=im
+  const im=new Image();im.decoding='async';im.onload=()=>{if(key==='spices'&&active)prepare(im);previous=-1;schedule()};im.src='/journey/'+key+'.webp';imgs[key]=im
  }
  function jump(e:Event){
   const fraction=Number((e.currentTarget as HTMLElement).dataset.step);
@@ -170,7 +188,7 @@ export function mount(root:HTMLElement){
   window.scrollTo({top:scrollY+r.top+(r.height-root.firstElementChild!.clientHeight)*fraction,behavior:'smooth'})
  }
  buttons.forEach(b=>b.addEventListener('click',jump));
- const ro=new ResizeObserver(schedule);ro.observe(root);
+ const ro=new ResizeObserver(()=>{previous=-1;schedule()});ro.observe(root);ro.observe(canvases[0]);
  window.addEventListener('scroll',schedule,{passive:true});reduced.addEventListener('change',schedule);schedule();
  return ()=>{active=false;cancelAnimationFrame(frame);ro.disconnect();window.removeEventListener('scroll',schedule);reduced.removeEventListener('change',schedule);buttons.forEach(b=>b.removeEventListener('click',jump))}
 }
