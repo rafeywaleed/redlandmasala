@@ -24,7 +24,7 @@ export const getStaticPaths = () => langPaths();
 const { lang } = Astro.props as { lang: Lang };
 const s = t(lang);
 const L = <T,>(en: T, te: T) => pick(lang, en, te);
-const best = ['chicken', 'hyderabadi-biryani', 'ginger-garlic-paste', 'mirchi', 'haldi', 'garam', 'chicken-65', 'sambar'].map(bySlug);
+const best = ['chicken', 'hyderabadi-biryani', 'ginger-garlic-paste', 'mirchi', 'haldi', 'potli', 'rai', 'pickle-chilli'].map(bySlug);
 const formats = [
   { en: '₹1 sachet', te: '₹1 సాషే', h: 16, kind: 'sachet' }, { en: '₹10 sachet', te: '₹10 సాషే', h: 24, kind: 'sachet' },
   { en: '50 g carton', te: '50 గ్రా కార్టన్', h: 36, slug: 'chicken' }, { en: '200 g', te: '200 గ్రా', h: 47, slug: 'hyderabadi-biryani' },

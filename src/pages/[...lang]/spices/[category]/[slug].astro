@@ -43,14 +43,13 @@ const metaName = p.category === 'pastes' ? name : L(/masala|powder|karam/i.test(
   schema={[breadcrumbs([[s.home, href(lang, '/')], [s.spices, href(lang, '/spices/')], [L(cat.name, cat.nameTe), href(lang, `/spices/${cat.slug}/`)], [name, href(lang, path)]]), productLd, faqPage(faq)]}>
   <section class="top" style={`--pg:${p.pigment}`}>
     <div class="stage">
-      <span class="ghost" aria-hidden="true" lang={L('te', 'en')}>{L(p.nameTe, p.name)}</span>
+      <span class="ghost" aria-hidden="true" lang={lang}>{name}</span>
       <span class="wash sw" aria-hidden="true" style="--pg:var(--pg2);--o:.78;--mask:url(/art/bloom-2.webp)"></span>
       <div class="hold" transition:name={`pack-${p.slug}`}><Pack product={p} lang={lang} sizes="(max-width: 899px) 70vw, 36vw" widths={[320, 520, 720, 900]} eager /></div>
     </div>
     <div class="info">
       <Breadcrumbs lang={lang} items={[[s.spices, '/spices/'], [L(cat.name, cat.nameTe), `/spices/${cat.slug}/`], [name, path]]} />
       <h1>{name}</h1>
-      <p class="names lead"><span lang={L('te', 'en')}>{L(p.nameTe, p.name)}</span>{p.nameHi && <span lang="hi">{p.nameHi}</span>}</p>
       <p class="lead sum">{L(p.summary, p.summaryTe)}</p>
       <div class="sizes">
         <h2 class="sub">{s.sizes}</h2>

@@ -93,12 +93,6 @@ function scrollMotion() {
     $('[data-drift]').forEach((el) => gsap.to(el, { yPercent: -8, ease: 'none', scrollTrigger: { trigger: el.closest('section') ?? el, start: 'top top', end: 'bottom top', scrub: true } }));
     $('[data-rise]').forEach((g) => gsap.from(g.children, { yPercent: 40, opacity: 0, duration: 0.7, ease: 'back.out(1.4)', stagger: 0.07, scrollTrigger: { trigger: g, start: 'top 82%', once: true } }));
   });
-  mm?.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
-    $('[data-pointer]').forEach((el) => {
-      const x = gsap.quickTo(el, 'x', { duration: 0.8, ease: 'power3' }), y = gsap.quickTo(el, 'y', { duration: 0.8, ease: 'power3' });
-      on(el.closest('section')!, 'pointermove', (e: PointerEvent) => { x((e.clientX / innerWidth - 0.5) * 18); y((e.clientY / innerHeight - 0.5) * 12); });
-    });
-  });
 }
 
 /* home hero: one spice at a time; chips, swipe, pause */

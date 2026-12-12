@@ -33,8 +33,8 @@ const lineup = harvest ? ['haldi','mirchi','ginger-garlic-paste','hyderabadi-bir
     {Array.from({length:48},(_,i)=><path transform={`rotate(${7.5*i} 300 265)`} d="M285 36Q300 6 315 36Q300 28 285 36M300 28v-8" opacity=".8"/>)}
     </g>
    </svg>
-   <div class:list={["packs",{pantry:harvest}]} data-pointer={!harvest}>
-    {lineup.map((slug,n)=><a class={`p p${n}`} href={href(lang,productPath(bySlug(slug)))}>{harvest && (n===1 || n===2) ? <img class:list={['front',n===1?'yellow':'bottle']} fetchpriority="high" src={n===1?'/journey/chilli.webp':'/journey/jar.webp'} alt={L(bySlug(slug).name,bySlug(slug).nameTe)} /> : <Pack product={bySlug(slug)} lang={lang} sizes="(max-width: 799px) 39vw, 22vw" eager priority={n===1}/>}</a>)}
+   <div class:list={["packs",{pantry:harvest}]}>
+    {lineup.map((slug,n)=><a class={`p p${n}`} href={href(lang,productPath(bySlug(slug)))}><Pack product={bySlug(slug)} lang={lang} sizes="(max-width: 799px) 39vw, 22vw" eager priority={n===(harvest?2:1)}/></a>)}
    </div>
   </div>
  </div>
@@ -59,7 +59,6 @@ h1 em{color:#ffcf62}
 .p0{left:3%;rotate:-14deg}
 .p2{right:3%;rotate:14deg}
 .p1{left:29%;width:42%;height:73%;bottom:10%;z-index:2}
-@media(hover:hover){.p:hover{translate:0 -5%;rotate:0deg;scale:1.05;z-index:4}}
 .p:focus-visible{z-index:5;translate:0 -4%}
 @media(prefers-reduced-motion:no-preference){
 :global(html:not(.intro-on)) .p{animation:arrive .9s var(--ease-out) backwards}
@@ -79,13 +78,11 @@ h1 em{color:#ffcf62}
 }
 :global(html:lang(te)) .hero h1{line-height:1.35;letter-spacing:0}
 
-.pantry .p{rotate:none!important;display:flex;align-items:flex-end;justify-content:center;animation:none!important;filter:drop-shadow(0 9px 8px #400a004a)}
+.pantry .p{rotate:none!important;display:flex;align-items:flex-end;justify-content:center;animation:none!important;filter:drop-shadow(0 3px 2px #400a0026) drop-shadow(0 14px 11px #37090133)}
 .pantry .p0,.pantry .p4{bottom:23%;width:22%;height:47%;z-index:0}
 .pantry .p0{left:-2%}.pantry .p4{right:-2%}
 .pantry .p1,.pantry .p3{bottom:18%;width:31%;height:61%;z-index:1}
 .pantry .p1{left:10%}.pantry .p3{right:10%}
-.pantry .p2{left:32%;width:36%;bottom:12%;height:77%;z-index:2}
-.front{height:100%;width:100%;object-fit:fill}
-.yellow{clip-path:polygon(1% 1%,97% 0,96% 6%,91% 11%,92% 21%,90% 38%,92% 53%,91% 73%,92% 80%,91% 84%,99% 95%,99% 99%,3% 99%,3% 95%,10% 87%,9% 79%,11% 73%,10% 52%,12% 41%,8% 38%,6% 18%,8% 11%,1% 6%)}
-.bottle{width:154%;max-width:none;flex:none;pointer-events:none;clip-path:polygon(28% 7%,30% 5%,40% 3%,60% 3%,70% 5%,72% 7%,72% 17%,76% 23%,76% 29%,73% 33%,73% 75%,76% 81%,75% 89%,72% 93%,65% 96%,50% 97.5%,35% 96%,28% 93%,25% 89%,24% 81%,27% 75%,27% 33%,24% 29%,24% 23%,28% 17%)}
+.pantry .p2{left:34%;width:32%;bottom:12%;height:77%;z-index:2}
+.pantry .p :global(.pack-img){filter:none;width:100%}
 </style>

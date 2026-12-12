@@ -16,7 +16,6 @@ const key = `${p.name} ${p.nameTe} ${p.nameHi ?? ''} ${p.slug}`.toLowerCase();
   <a href={href(lang, productPath(p))}>
     <div class="stage"><span class="halo" aria-hidden="true"></span><div class="hold" transition:name={`pack-${p.slug}`}><Pack product={p} lang={lang} eager={eager} priority={eager && bloom < 2} /></div></div>
     <H class="name"><span>{lang === 'te' ? p.nameTe : p.name}</span></H>
-    <p class="alt small muted" lang={lang === 'te' ? 'en' : 'te'}>{lang === 'te' ? p.name : p.nameTe}</p>
   </a>
   <p class="packs small muted">{sizes.length ? sizes.join(', ') : s.sizesOnReq}</p>
   <div class="buy">
