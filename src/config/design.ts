@@ -5,8 +5,8 @@ export type HeroId = 'a' | 'b' | 'c' | 'd' | 'e' | 'f';
 export type IntroId = 'none' | 'minimal' | 'original';
 
 export const design: { devTools: boolean; hero: HeroId; intro: IntroId } = {
-  devTools: true,
-  hero: 'd',
+  devTools: import.meta.env.REDLAND_RELEASE !== '1',
+  hero: import.meta.env.REDLAND_RELEASE === '1' ? 'f' : 'd',
   intro: 'minimal',
 };
 
@@ -22,7 +22,7 @@ export const heroOptions: { id: HeroId; name: string; note: string }[] = [
 export const introOptions: { id: IntroId; name: string; note: string }[] = [
   { id: 'none', name: 'No intro', note: 'The page opens straight on the hero.' },
   { id: 'original', name: 'Original white animation', note: 'The original pestle, chilli, turmeric and pepper sequence.' },
-  { id: 'minimal', name: 'Mortar and spices', note: 'About 5.5 seconds, once per visit, with a skip button: ginger, garlic and spices turn into the logo.' },
+  { id: 'minimal', name: 'Mortar and spices', note: 'About 3.8 seconds, once per visit, with a skip button: ginger, garlic and spices turn into the logo.' },
 ];
 
 // ───── Design lab: every other choice the home page and the whole site can switch between.

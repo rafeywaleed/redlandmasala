@@ -2,14 +2,14 @@
 // Optional opening animation over the home page: once per visit, skippable, never with reduced motion.
 import { design } from '../config/design';
 import { pick, type Lang } from '../i18n';
-interface Props { lang: Lang }
-const { lang } = Astro.props;
+interface Props { lang: Lang; local?: 'ur'|'ml' }
+const { lang,local } = Astro.props;
 ---
 {(design.devTools || design.intro !== 'none') && (
   <Fragment>
     <div class="intro" data-intro data-default={design.intro} role="dialog" aria-label="RedLand" tabindex="-1" hidden>
       <iframe title={pick(lang, 'RedLand opening animation', 'RedLand ప్రారంభ యానిమేషన్')} tabindex="-1"></iframe>
-      <button type="button" class="intro-skip">{pick(lang, 'Skip intro', 'దాటవేయండి')}</button>
+      <button type="button" class="intro-skip">{local==='ur'?'آگے جائیں':local==='ml'?'ഒഴിവാക്കുക':pick(lang, 'Skip intro', 'దాటవేయండి')}</button>
     </div>
     <script is:inline data-astro-rerun define:vars={{ dev: design.devTools }}>
       (() => {
@@ -19,8 +19,7 @@ const { lang } = Astro.props;
         const read = (store, key) => { try { return window[store].getItem(key); } catch { return null; } };
         const choice = (dev && (q.get('intro') || read('localStorage', 'rl-intro'))) || el.dataset.default;
         const forced = q.has('replay');
-        let hero = q.get('hero') || read('localStorage','rl-hero');
-        if (location.hash || !['minimal','original'].includes(choice) || q.has('preview') || (!forced && ['e','f'].includes(hero || ''))) return;
+        if (location.hash || !['minimal','original'].includes(choice) || q.has('preview')) return;
         if (!forced && (read('sessionStorage', 'rl-intro-seen') || matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
         try { sessionStorage.setItem('rl-intro-seen', '1'); } catch {}
         const frame = el.querySelector('iframe'), skip = el.querySelector('button'), root = document.documentElement;
@@ -30,22 +29,35 @@ const { lang } = Astro.props;
           if (done) return; done = true;
           removeEventListener('message', hear); removeEventListener('keydown', key);
           root.classList.remove('intro-on'); behind().forEach((n) => (n.inert = false));
-          if (el.contains(document.activeElement)) document.querySelector('a.brand')?.focus({preventScroll:true}); el.classList.add('out'); setTimeout(() => { el.hidden = true; frame.removeAttribute('src'); }, 550);
+          if (el.contains(document.activeElement)) document.querySelector('a.brand')?.focus({preventScroll:true}); el.classList.add('out'); setTimeout(() => { el.hidden = true; frame.removeAttribute('src'); }, 340);
         };
-        const hear = (e) => { if (e.source === frame.contentWindow && e.origin === location.origin && e.data === 'redland-intro-done') end(); };
+        // Decode the visible hero first. Give slow networks a bounded grace
+        // period without making the rest of the catalogue block the page.
+        let ready = Promise.resolve();
+        const finish = () => Promise.race([ready, new Promise(resolve => setTimeout(resolve, 380))]).then(end);
+        const hear = (e) => { if (e.source === frame.contentWindow && e.origin === location.origin && e.data === 'redland-intro-done') finish(); };
         const key = (e) => { if (e.key === 'Escape') end(); };
         el.hidden = false; root.classList.add('intro-on');
         addEventListener('message', hear); addEventListener('keydown', key); skip.addEventListener('click', end);
         frame.src = (choice === 'original' ? '/intro/original.html' : '/intro/index.html') + '?embed' + (root.lang === 'te' ? '&te' : ''); // full file name: the dev server has no folder index for public/
-        const lock = () => { if (!done) { behind().forEach((n) => (n.inert = true)); el.focus({ preventScroll: true }); } };
+        const lock = () => {
+          if (done) return;
+          const decode = img => { img.loading = 'eager'; return img.decode().catch(()=>{}); };
+          const hero = Array.from(document.querySelectorAll('[data-hero-slot] img, .harvest .pantry img'));
+          ready = Promise.allSettled([document.fonts.ready, ...hero.map(decode)]);
+          ready.then(() => {
+            if(done || navigator.connection?.saveData) return;
+            document.querySelectorAll('.best article:nth-child(-n+4) img').forEach(decode);
+          });
+          if (!done) { behind().forEach((n) => (n.inert = true)); el.focus({ preventScroll: true }); } };
         document.readyState === 'loading' ? addEventListener('DOMContentLoaded', lock, { once: true }) : lock();
-        setTimeout(end, choice === "original" ? 12500 : 7800);
+        setTimeout(end, choice === "original" ? 12500 : 5450);
       })();
     </script>
   </Fragment>
 )}
 <style is:global>
-  .intro { position: fixed; inset: 0; z-index: 200; background: #fff; transition: opacity 500ms var(--ease-out); }
+  .intro { position: fixed; inset: 0; z-index: 200; background: #fff; transition: opacity 320ms var(--ease-out); }
   .intro[hidden] { display: none; }
   .intro:focus, .intro:focus-visible { outline: 0; }
   .intro.out { opacity: 0; pointer-events: none; }

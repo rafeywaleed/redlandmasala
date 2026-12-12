@@ -79,4 +79,8 @@ const lineup = ['haldi', 'hyderabadi-biryani', 'chicken', 'ginger-garlic-paste',
   @keyframes b-rise { from { opacity: 0; transform: translateY(18px); } }
   @keyframes b-slide { from { transform: translateY(22px); } }
   @keyframes b-pop { from { transform: translateY(36px); } }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .packs .p{transition:translate .34s var(--ease-out),scale .34s var(--ease-out)}
+ .packs .p:hover,.packs .p:focus-visible{translate:0 -6%;scale:1.075;z-index:8}
+}
 </style>

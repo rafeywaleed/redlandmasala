@@ -1,4 +1,5 @@
 ---
+import IntroGate from "./IntroGate.astro";
 import '../styles/tokens.css';
 import '../styles/base.css';
 import {shop,shopName,type ShopLang} from '../i18n/shop';
@@ -21,6 +22,7 @@ const groups=['powders','pastes','masalas'] as const;
  <link rel="canonical" href={new URL('/'+local+'/',Astro.site)} />
 </head>
 <body>
+<IntroGate lang="en" local={local}/>
 <header class="wrap"><a href={'/'+local+'/'} aria-label="RedLand"><Logo/></a><Languages lang={local} path="/"/></header>
 <main>
  <HeroHarvest {local} lang="en"/>

@@ -90,38 +90,40 @@ const shapes=items.map(draw=>{
  return points
 });
 for(const p of grains)p.source=shapes[p.id][Math.floor(rand()*shapes[p.id].length)];
-function render(t){
+function render(seconds){
+ // One continuous strike. Keep the original spice and lettering cues.
+ const t=seconds<1.36?seconds:seconds+.54;
  g.setTransform(c.width/960,0,0,c.height/540,0,0);g.fillStyle='white';g.fillRect(0,0,960,540);g.lineCap='round';g.lineJoin='round';
  // Move in with the pestle, recoil on contact and pull back on the spice fan.
  const impact=(time)=>{const u=s(t,time,time+.28);return Math.sin(u*pi*2)*(1-u)**3};
- const kick=impact(1.36)+1.4*impact(1.9);
- const zoom=1+.19*smooth(s(t,.35,1.87))-.19*smooth(s(t,1.94,2.84))+.04*kick
+ const kick=1.4*impact(1.9);
+ const zoom=1+.19*smooth(s(t,.35,1.36))-.19*smooth(s(t,1.94,2.84))+.04*kick
    +.12*smooth(s(t,4.18,5.46))-.07*smooth(s(t,5.49,6.76));
  g.translate(480,270+9*kick);g.scale(zoom,zoom);g.translate(-480,-270);
  const open=smooth(s(t,0,.42)),exit=smooth(s(t,2.29,2.68));
  if(t<2.68)at(480,290+65*(1-open)+86*exit,0,1-exit*.48,()=>{
  oval(0,84,103,7,'#35211112');oval(0,-3,110,16,'#25211f');
- const hit=s(t,1.18,1.36)**3,second=s(t,1.72,1.9)**3;
- const lift=ease(s(t,1.38,1.73)),rise=ease(s(t,1.9,2.36));
- at(5,-300+175*ease(s(t,.65,1.15))+133*hit-94*lift+94*second-220*rise,.42-.52*lift+.45*second,1,()=>{
+ const hit=s(t,1.18,1.36)**3;
+ const rise=ease(s(t,1.9,2.36));
+ at(5,-300+175*ease(s(t,.65,1.15))+133*hit-220*rise,.42-.13*rise,1,()=>{
  path('M-34 0L-22 -159C-30 -201 30 -201 22 -159L34 0Q0 20 -34 0','#403b38');
  path('M-19 -10L-11 -162',null,'#69615b',9)
  });
  for(let i=0;i<2;i++){
  const u=s(t,.05+i*.14,.9+i*.14);
  at((i?1:-1)*(46+175*(1-ease(u))),-26-113*Math.sin(pi*u)-24*(1-u)+39*hit,(i?1:-1)*(.18+1-u),.93,i?garlic:()=>ginger(),u* (1-hit),.93-.7*hit)}
- for(let start of [1.36,1.9]){
+ for(let start of [1.9]){
  let u=s(t,start,start+.52);if(u>0&&u<1)for(let i=0;i<22;i++)oval((i%2?1:-1)*(23+u*(41+(i*57)%131)),-7-(25+(i*37)%94)*4*u*(1-u),(2+i%4)*(1-u)+1,(4+i%5)*(1-u),i%2?'#e7ba79':'#e9d7ac',u*i)}
- // Two shock waves at the rim, with the second releasing the colour.
- for(const start of [1.36,1.9]){
+ // The impact releases the colour.
+ for(const start of [1.9]){
   const k=s(t,start,start+.38);
   if(k>0&&k<1)at(0,1,0,1,()=>{
-   g.strokeStyle=start<1.5?'#cf9139':'#db3816';g.lineWidth=2.4*(1-k);
+   g.strokeStyle='#db3816';g.lineWidth=2.4*(1-k);
    g.beginPath();g.ellipse(0,0,83+120*ease(k),10+22*ease(k),0,0,2*pi);g.stroke()
   },.58*(1-k))
  }
  if(hit)oval(0,0,88*hit,13,'#ebcc93');
- at(0,0,0,1,bowl,1,1-.07*Math.sin(pi*s(t,1.35,1.56))-.07*Math.sin(pi*s(t,1.89,2.1)));
+ at(0,0,0,1,bowl,1,1-.07*Math.sin(pi*s(t,1.89,2.1)));
  },open*(1-exit));
  // The first stream carries the chilli out of the bowl. Turmeric and
  // pepper follow on the same beat. All three rest before the next cut.
@@ -172,14 +174,14 @@ function render(t){
   at(255,195,0,.3,logo);g.restore()
  }
 }
-const DUR=7.2;
+const DUR=6.28;
 Object.assign(window,{render,DUR,ready:true});
 if(q.has('record'))render(0);
 else if(matchMedia('(prefers-reduced-motion: reduce)').matches){render(DUR);parent.postMessage('redland-intro-done',location.origin)}
 else{
  const embed=q.has('embed');let start;
  function tick(now){
- start??=now;const t=(now-start)*.001*(embed?1.32:1);
+ start??=now;const t=(now-start)*.001*(embed?1.64:1.22);
  render(embed?t:t%(DUR+.35));
  if(embed&&t>=DUR)parent.postMessage('redland-intro-done',location.origin);
  else requestAnimationFrame(tick)

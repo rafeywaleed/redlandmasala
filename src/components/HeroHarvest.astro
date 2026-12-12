@@ -30,7 +30,7 @@ const copy=local?shop[local]:null;
 </div>
 <style>
 .harvest{position:relative;isolation:isolate;overflow:clip}
-.harvest :global(.p){animation:none!important;transition:translate .45s var(--ease-out)}
+.harvest :global(.p){animation:none!important}
 .flight{position:absolute;pointer-events:none;z-index:6;left:0;width:100%}
 .shelves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.8vw,32px);padding-block:clamp(68px,9vw,130px) 32px}
 .tile{position:relative;isolation:isolate;background:var(--card);box-shadow:var(--lift);border-radius:var(--radius);padding:0 clamp(12px,2vw,32px) clamp(16px,2vw,32px);text-decoration:none;display:flex;flex-direction:column;transition:translate .4s var(--ease-out)}
