@@ -1,3 +1,4 @@
+import { mountShelf } from "./shelf";
 import { journey } from "./journey";
 // Motion and behaviour. One clock (gsap.ticker). Everything created per page is torn down before the next swap.
 import gsap from 'gsap';
@@ -238,6 +239,7 @@ document.addEventListener('click', (e) => {
 function start() {
   document.documentElement.classList.replace('no-js', 'js');
   smooth();
+  cleanups.push(mountShelf());
   ctx = gsap.context(() => { chrome(); motion(); });
   // below-the-fold effects wait for an idle moment so they never delay first paint
   const later = () => ctx?.add(() => scrollMotion());
@@ -274,3 +276,36 @@ document.addEventListener('astro:before-swap', (e) => { chosenHero(e.newDocument
 
 document.addEventListener('astro:page-load', start);
 document.addEventListener('astro:before-swap', stop);
+
+// Capture the actual tap, or use the centre of a keyboard-activated link.
+// Only the selected pack travels between pages. Other thumbnails stay in place.
+let origin: {url:string;x:number;y:number;pack?:string}|undefined;
+document.addEventListener('click', (event) => {
+  const link=(event.target as Element).closest<HTMLAnchorElement>('a[href]');
+  if (!link || link.origin!==location.origin || link.target==='_blank' || event.metaKey || event.ctrlKey) return;
+  const box=link.getBoundingClientRect();
+  origin={url:link.href,x:event.detail?event.clientX:box.left+box.width/2,
+    y:event.detail?event.clientY:box.top+box.height/2,pack:link.querySelector<HTMLElement>('[data-pack]')?.dataset.pack};
+},true);
+document.addEventListener('astro:before-preparation', (event) => {
+  if (reduced() || origin?.url!==event.to.href || !origin.pack) return;
+  const pack=document.querySelector<HTMLElement>('[data-pack="'+CSS.escape(origin.pack)+'"]');
+  if(pack) pack.style.viewTransitionName='chosen-pack';
+});
+document.addEventListener('astro:before-swap',(event)=>{
+  const point=origin?.url===event.to.href?origin:undefined;
+  origin=undefined;
+  if(reduced())return;
+  const x=point?.x??innerWidth/2,y=point?.y??innerHeight/2;
+  const style=event.newDocument.documentElement.style;
+  style.setProperty('--tap-x',x+'px');
+  style.setProperty('--tap-y',y+'px');
+  style.setProperty('--reach',Math.ceil(Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y)))+'px');
+  if(point?.pack){
+    const pack=event.newDocument.querySelector<HTMLElement>('[data-pack="'+CSS.escape(point.pack)+'"]');
+    if(pack) {
+      pack.style.viewTransitionName='chosen-pack';
+      event.viewTransition.finished.then(()=>pack.style.removeProperty('view-transition-name'));
+    }
+  }
+});

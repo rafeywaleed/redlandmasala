@@ -45,7 +45,7 @@ const metaName = p.category === 'pastes' ? name : L(/masala|powder|karam/i.test(
     <div class="stage">
       <span class="ghost" aria-hidden="true" lang={lang}>{name}</span>
       <span class="wash sw" aria-hidden="true" style="--pg:var(--pg2);--o:.78;--mask:url(/art/bloom-2.webp)"></span>
-      <div class="hold" transition:name={`pack-${p.slug}`}><Pack product={p} lang={lang} sizes="(max-width: 899px) 70vw, 36vw" widths={[320, 520, 720, 900]} eager /></div>
+      <div class="hold" data-pack={p.slug}><Pack product={p} lang={lang} sizes="(max-width: 899px) 70vw, 36vw" widths={[320, 520, 720, 900]} eager /></div>
     </div>
     <div class="info">
       <Breadcrumbs lang={lang} items={[[s.spices, '/spices/'], [L(cat.name, cat.nameTe), `/spices/${cat.slug}/`], [name, path]]} />

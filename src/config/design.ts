@@ -29,8 +29,8 @@ export const introOptions: { id: IntroId; name: string; note: string }[] = [
 // Each axis is stored per browser (key rl-lab) while devTools is on. `def` is what every visitor gets.
 export type LabAxis = { key: string; title: string; why: string; def: string; options: { id: string; name: string; note: string }[] };
 export const labAxes: LabAxis[] = [
-  { key: 'type', title: 'Fonts', def: 'b', why: 'Headings carry the brand. Telugu always uses Anek Telugu.', options: [
-    { id: 'a', name: 'A. Anek + Hanken', note: 'Current. Clean, friendly sans, same family in English and Telugu.' },
+  { key: 'type', title: 'Fonts', def: 'a', why: 'Headings carry the brand. Telugu always uses Anek Telugu.', options: [
+    { id: 'a', name: 'A. Anek + Hanken', note: 'Default. Anek headings and Hanken body text.' },
     { id: 'b', name: 'B. Fraunces serif', note: 'Warm editorial serif for headings, the look of premium food brands and cookbooks.' },
     { id: 'c', name: 'C. Bricolage bold', note: 'Characterful, chunky grotesk. Loud on shelves, great on phones.' },
   ] },

@@ -24,7 +24,7 @@ export const getStaticPaths = () => langPaths();
 const { lang } = Astro.props as { lang: Lang };
 const s = t(lang);
 const L = <T,>(en: T, te: T) => pick(lang, en, te);
-const best = ['chicken', 'hyderabadi-biryani', 'ginger-garlic-paste', 'mirchi', 'haldi', 'potli', 'rai', 'pickle-chilli'].map(bySlug);
+const best = ['ginger-garlic-paste', 'hyderabadi-biryani', 'mirchi', 'haldi', 'potli', 'pickle-chilli', 'kohirs-ginger-garlic', 'rai'].map(bySlug);
 const formats = [
   { en: '₹1 sachet', te: '₹1 సాషే', h: 16, kind: 'sachet' }, { en: '₹10 sachet', te: '₹10 సాషే', h: 24, kind: 'sachet' },
   { en: '50 g carton', te: '50 గ్రా కార్టన్', h: 36, slug: 'chicken' }, { en: '200 g', te: '200 గ్రా', h: 47, slug: 'hyderabadi-biryani' },
@@ -65,7 +65,7 @@ const formats = [
   <section class="section best">
     <div class="wrap">
       <div class="head" data-reveal><h2>{L('Kitchen favourites', 'ఎక్కువగా కొనేవి')}</h2><a class="tlink" href={href(lang, '/spices/')}>{s.allSpices}</a></div>
-      <CardGrid items={best} lang={lang} />
+      <CardGrid compact items={best} lang={lang} />
     </div>
   </section>
 
@@ -91,7 +91,8 @@ const formats = [
     </div>
   </section>
 
-  <section class="section formats">
+  <section class="section formats" data-formats>
+   <div class="formats-panel">
     <div class="wrap">
       <div class="head" data-reveal>
         <h2>{L('Sachets to 10 kg tubs', 'సాషేల నుంచి 10 కిలోల టబ్‌ల వరకు')}</h2>
@@ -116,7 +117,8 @@ const formats = [
         ))}
       </ul>
     </div>
-    <div class="wrap"><a class="tlink" href={href(lang, '/wholesale/')}>{L('See wholesale supply', 'హోల్‌సేల్ సరఫరా చూడండి')}</a></div>
+    <div class="wrap"><div class="rail-progress" aria-hidden="true"></div><a class="tlink" href={href(lang, '/wholesale/')}>{L('See wholesale supply', 'హోల్‌సేల్ సరఫరా చూడండి')}</a></div>
+   </div>
   </section>
 
   <section class="band on-dark">
@@ -210,7 +212,38 @@ const formats = [
   :global(html:lang(te)) .statement h2 { font-size: var(--fs-h2); line-height: 1.4; }
   .w2 { width: min(760px, 110vw); aspect-ratio: 1; right: -14%; top: -18%; }
 
-  .formats { overflow: clip; padding-top: 0; }
+  .formats { padding-top: 0; }
+
+  .following .formats-panel { position:sticky; }
+  .formats.following::after { content:"";display:block;height:var(--travel) }
+  .following .scroller { scroll-snap-type:none; scrollbar-width:none; }
+  .rail-progress { display:none }
+  @media(max-width:799px) {
+    .formats .head { display:grid; gap:8px; margin-bottom:0 }
+    .formats .head h2 { font-size:clamp(28px,8vw,42px) }
+    .formats .head p { font-size:16px }
+    .formats .obj { height:calc(var(--h) * 2.15px) }
+    .shelf .lab { white-space:nowrap }
+    .following .rail-progress { display:block; height:3px; background:var(--rule); margin:8px 0 20px; border-radius:3px }
+    .rail-progress::before { content:"";display:block;width:25%;height:100%;background:var(--laterite);border-radius:3px;transform:translateX(calc(300% * var(--progress,0))) }
+  }
+  .best :global(.cards){grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.65vw,24px)}
+  @media(min-width:950px){.best :global(.cards){grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .best :global(.card){padding:0 0 14px;overflow:hidden;box-shadow:0 2px 4px #4e270807,0 12px 30px -18px #52240530}
+  .best :global(.stage){border-radius:0;aspect-ratio:1.12;background:#fffbf3}
+  .best :global(.stage::before){opacity:.135}
+  .best :global(.hold){inset:10% 9%}
+  .best :global(.name),.best :global(.packs){margin-inline:clamp(10px,1.3vw,20px)}
+  .best :global(.name){font-size:clamp(18px,1.75vw,26px);min-height:2.4em;text-wrap:balance}
+  .best :global(.packs){margin-block:5px 14px}
+  .best :global(.buy){padding-inline:clamp(10px,1.3vw,20px)}
+  .best :global(.card:hover){box-shadow:var(--lift)}
+  @media(max-width:599px){
+    .best :global(.buy a){padding-inline:6px}
+    .best :global(.order:has(+ .shop)){flex:0 0 44px}
+    .best :global(.order:has(+ .shop) span:first-of-type){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+    .best :global(.shop){font-size:12px}
+  }
   .scroller { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: var(--laterite) var(--paper-2); }
   .shelf { list-style: none; display: flex; align-items: flex-end; gap: var(--s6); width: max-content; min-width: 100%; justify-content: space-between; padding: var(--s6) var(--gutter) var(--s4); }
   .shelf li { scroll-snap-align: center; display: grid; justify-items: center; gap: var(--s3); }

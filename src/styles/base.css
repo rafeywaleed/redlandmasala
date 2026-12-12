@@ -79,12 +79,30 @@
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .2s !important; scroll-behavior: auto !important; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* page change: the new page paints up from the bottom edge */
-  ::view-transition-old(root) { animation: vt-hold 300ms linear both; }
-  ::view-transition-new(root) { animation: vt-paint 300ms var(--ease-in-out) both; mix-blend-mode: normal; }
+  /* The outgoing snapshot peels away just ahead of the new one.
+     The narrow gap between them shows the colours of the sun. */
+  ::view-transition-image-pair(root) {
+    background: radial-gradient(circle at var(--tap-x,50%) var(--tap-y,50%), #ffda77, #ed911c 55%, #ba2711);
+  }
+  ::view-transition-old(root) {
+    animation: sun-out 460ms cubic-bezier(.36,.05,.19,1) both;
+    mask-image:radial-gradient(circle at var(--tap-x,50%) var(--tap-y,50%),transparent var(--opening),black calc(var(--opening) + 2px));
+  }
+  ::view-transition-new(root) {
+    animation: sun-in 460ms cubic-bezier(.36,.05,.19,1) 19ms both;
+    mix-blend-mode:normal;
+  }
+  ::view-transition-group(chosen-pack){animation-duration:480ms;animation-timing-function:cubic-bezier(.25,.8,.25,1)}
 }
-@keyframes vt-hold { to { opacity: 1; } }
-@keyframes vt-paint { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+@property --opening { syntax:"<length>"; inherits:false; initial-value:0px; }
+@keyframes sun-out { from{--opening:0px} to{--opening:var(--reach,145vmax)} }
+@keyframes sun-in {
+  from{clip-path:circle(0px at var(--tap-x,50%) var(--tap-y,50%))}
+  to{clip-path:circle(var(--reach,145vmax) at var(--tap-x,50%) var(--tap-y,50%))}
+}
+@media(prefers-reduced-motion:reduce){
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}
 
 /* Consistent product and recipe surfaces, with touch feedback. */
 html body .card[hidden]{display:none}

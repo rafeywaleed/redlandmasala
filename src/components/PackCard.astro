@@ -5,19 +5,22 @@ import Icon from './Icon.astro';
 import { packLabels } from '../data/products';
 import { wa } from '../lib/links';
 import { t, href, type Lang } from '../i18n';
-interface Props { product: Product; lang: Lang; level?: 'h2' | 'h3'; bloom?: number; eager?: boolean }
+interface Props { compact?:boolean; product: Product; lang: Lang; level?: 'h2' | 'h3'; bloom?: number; eager?: boolean }
 const { product: p, lang, level: H = 'h3', bloom = 1, eager } = Astro.props;
 const s = t(lang);
 const sizes = packLabels(p, lang === 'te');
+const weights = sizes.slice(p.sachets.length);
+const brief = weights.length > 2 ? [weights[0], weights.at(-1)].join(' – ') : weights.join(' · ');
+const formats = Astro.props.compact && brief ? brief : sizes.join(', ');
 const name = lang === 'te' ? p.nameTe : p.name;
 const key = `${p.name} ${p.nameTe} ${p.nameHi ?? ''} ${p.slug}`.toLowerCase();
 ---
 <article class="card" data-center data-name={key} style={`--pg:${p.pigment};--mask:url(/art/bloom-${(bloom % 4) + 1}.webp)`}>
   <a href={href(lang, productPath(p))}>
-    <div class="stage"><span class="halo" aria-hidden="true"></span><div class="hold" transition:name={`pack-${p.slug}`}><Pack product={p} lang={lang} eager={eager} priority={eager && bloom < 2} /></div></div>
+    <div class="stage"><span class="halo" aria-hidden="true"></span><div class="hold" data-pack={p.slug}><Pack product={p} lang={lang} eager={eager} priority={eager && bloom < 2} /></div></div>
     <H class="name"><span>{lang === 'te' ? p.nameTe : p.name}</span></H>
   </a>
-  <p class="packs small muted">{sizes.length ? sizes.join(', ') : s.sizesOnReq}</p>
+  <p class="packs small muted">{formats || s.sizesOnReq}</p>
   <div class="buy">
     <a class="order" href={wa(s.waProduct(name, sizes[0] ?? ''))} target="_blank" rel="noopener" data-ev="whatsapp_click" data-product={p.slug}><Icon name="whatsapp" size={18} /><span>{lang === 'te' ? 'ఆర్డర్' : 'Order'}</span><span class="sr-only">{name}</span></a>
     {p.flipkart && <a class="shop" href={p.flipkart} target="_blank" rel="noopener" data-ev="store_click" data-store="Flipkart" data-product={p.slug}>Flipkart<span class="sr-only">, {name}</span></a>}

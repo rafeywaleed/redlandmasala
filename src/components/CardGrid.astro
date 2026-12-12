@@ -2,11 +2,11 @@
 import PackCard from './PackCard.astro';
 import type { Product } from '../data/products';
 import type { Lang } from '../i18n';
-interface Props { items: Product[]; lang: Lang; level?: 'h2' | 'h3'; stagger?: boolean; eager?: number }
-const { items, lang, level, stagger = true, eager = 0 } = Astro.props;
+interface Props { items: Product[]; compact?: boolean; lang: Lang; level?: 'h2' | 'h3'; stagger?: boolean; eager?: number }
+const { compact, items, lang, level, stagger = true, eager = 0 } = Astro.props;
 ---
 <div class="cards" data-stagger={stagger ? '' : undefined}>
-  {items.map((p, i) => <PackCard product={p} lang={lang} level={level} bloom={i} eager={i < eager} />)}
+  {items.map((p, i) => <PackCard {compact} product={p} lang={lang} level={level} bloom={i} eager={i < eager} />)}
 </div>
 <style>
   .cards { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--s6) var(--s3); }

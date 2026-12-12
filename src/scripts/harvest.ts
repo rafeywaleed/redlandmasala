@@ -136,7 +136,20 @@ function context(c:HTMLCanvasElement,w:number,h:number){
  if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
  const g=c.getContext('2d')!;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);return g
 }
+// A mirrored tile from the real jar shoulder keeps the coarseness of the
+// crushed ginger, without seams or an additional texture download.
+function pasteTile(photo:HTMLImageElement){
+ const tile=document.createElement('canvas');
+ tile.width=184;tile.height=108;
+ const g=tile.getContext('2d')!;
+ for(const a of [-1,1])for(const b of [-1,1]){
+  g.setTransform(a,0,0,b,92,54);
+  g.drawImage(photo,255,173,103,59,0,0,92,54);
+ }
+ return tile;
+}
 export function mount(root:HTMLElement){
+ let texture: HTMLCanvasElement | undefined;
  const cards=Array.from(root.querySelectorAll<HTMLCanvasElement>('.pack-scene'));
  const overlay=root.querySelector<HTMLCanvasElement>('.flight')!;
  const lineup=root.querySelector<HTMLElement>('.lineup')!;
@@ -191,13 +204,13 @@ export function mount(root:HTMLElement){
     if(t<.10||!imgs.jar?.naturalWidth)continue;
     // Rounded ribbon. Vary both edges independently, then shade across
     // the flow and carry small flecks down it with the scroll position.
-    const amount=step(t,.10,.255),run=step(t,.202,.416),tail=step(t,.49,.766);
-    const width=Math.min(w*.27,size*.235)*amount;
+    const amount=step(t,.10,.255),run=step(t,.202,.416),tail=step(t,.525,.776);
+    const width=Math.min(w*.31,size*.267)*amount;
     const endY=mouth+size*.004;
     const cy=mix(y,endY,tail),cx=mix(x,target,tail);
     const length=(endY-cy)*run;
     const radius=(f:number)=>width*(1-tail**4)*(
-      .21+.028*Math.sin(f*14-t*41)+.39*(1-run)+.21*(1-f)**3*(1-tail)+.11*f**6);
+      .238+.025*Math.sin(f*14-t*41)+.009*Math.cos(47*f-t*105)+.37*(1-run)+.19*(1-f)**3*(1-tail)+.085*f**6);
     const center=(f:number)=>mix(cx,target,run*step(f,0,.86))+width*.052*Math.sin(pi*f)*Math.sin(27*t-4*f);
     g.save();g.beginPath();
     const r=radius(0);
@@ -216,11 +229,26 @@ export function mount(root:HTMLElement){
     const shade=g.createLinearGradient(cx-extent,0,cx+extent,0);
     ['#ad722c','#e3b967','#ffe09b','#eac278','#b77c32'].forEach((color,n)=>shade.addColorStop(n/4,color));
     g.fillStyle=shade;g.fill();
-    for(let n=0;n<390;n++){
+    texture ??= pasteTile(imgs.jar);
+    const pulp=g.createPattern(texture,'repeat');
+    if(pulp){
+     g.save();g.globalAlpha=.60;g.translate(cx,cy+width*t*6);
+     g.scale(Math.max(.36,width/88),Math.max(.38,width/78));
+     g.fillStyle=pulp;g.fill();g.restore();
+    }
+    // Soft folds move with the pulp, closing inward at the rim.
+    for(let n=0;n<9;n++){
+     const f=(n/9+1.26*t)%1;
+     const x0=center(f),y0=cy+f*length,r0=radius(f);
+     g.beginPath();g.moveTo(x0-r0,y0-r0*.27);
+     g.quadraticCurveTo(x0-r0*.15,y0+r0*.42,x0+r0,y0-r0*.18);
+     g.strokeStyle=n%2?'#fff1ba55':'#ab681e36';g.lineWidth=Math.max(.65,r0*.12);g.stroke();
+    }
+    for(let n=0;n<300;n++){
      const f=((n*.618+t*2)%1)*1.6-.6;
      const dx=Math.sin(n*93.83)*radius(Math.max(0,f));
      const yy=cy+f*(f<0?r*1.5:length);
-     g.fillStyle=n%3?'#88512158':'#fff6bf91';
+     g.fillStyle=n%3?'#88512151':'#fff6bf70';
      g.fillRect(center(Math.max(0,f))+dx,yy,.6+n%4*.28,.7+n%5*.31);
     }
     g.restore();
