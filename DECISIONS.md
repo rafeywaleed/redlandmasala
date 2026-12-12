@@ -46,3 +46,10 @@ One line each: date, decision, reason. Newest at the bottom.
 - 2026-12-03 Owner feedback: hero must show ginger garlic paste (best seller), now the first slide with a Flow still life. Phone hero and menu rebuilt. All three hero versions frozen at /prototypes/ (scripts/prototypes.mjs, noindex) for the owner to choose; delete public/prototypes before going live.
 
 - 2026-12-03 Owner asked for working prototypes: the three heroes are now components (src/config/design.ts picks the default), /prototypes/ switches them and the opening intro per browser, and a Prototypes link sits in the menu while design.devTools is true. Replaces the frozen snapshots. Set devTools to false before launch.
+
+## 2026-12-07 Design lab and catalogue
+- Added a "Design studio" to /prototypes/: fonts (Anek / Fraunces / Bricolage), colours, card style, paper grain, category showcase (cards / big index / mosaic), pure-promise section, video block. Stored per browser (localStorage rl-lab); defaults live in src/config/design.ts (labAxes).
+- Swappable sections use LabSlot.astro (default rendered, the rest in <template> only while devTools is on).
+- Seven products added from the Jan 2026 catalogue (Kashmiri lal, garlic powder, green mango pickles chilli, kasuri methi, kitchen king, gobi manchurian, manchurian) with pack images cropped from the PDF. Paste sizes widened to 50 g to 50 kg per the catalogue.
+- ISO certified, the four-state plus pan-India reach and the three phone numbers were confirmed by the owner in chat.
+- No health claims about MSG. The promise says only what is left out.

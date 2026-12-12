@@ -1,0 +1,26 @@
+---
+// One swappable home-page section. The default variant is what visitors get. With dev tools on,
+// the other variants wait in <template> tags and the prototypes page can switch to them.
+import { design, labDefaults } from '../config/design';
+interface Props { name: string }
+const { name } = Astro.props;
+const def = labDefaults[name];
+const keys = ['a', 'b', 'c'].filter((k) => Astro.slots.has(k));
+const html: Record<string, string> = {};
+for (const k of keys) html[k] = await Astro.slots.render(k);
+const chosen = html[def] !== undefined ? def : keys[0];
+---
+<div data-lab-slot={name} data-v={chosen} style="display: contents" set:html={html[chosen] ?? ''} />
+{design.devTools && keys.map((k) => <template data-lab-alt={`${name}:${k}`} set:html={html[k]} />)}
+{design.devTools && (
+  <script define:vars={{ name }} data-astro-rerun>
+    {
+      const slot = document.querySelector('[data-lab-slot="' + name + '"]');
+      const want = document.documentElement.getAttribute('data-lab-' + name);
+      if (slot && want && slot.dataset.v !== want) {
+        const t = document.querySelector('template[data-lab-alt="' + name + ':' + want + '"]');
+        if (t) { slot.replaceChildren(t.content.cloneNode(true)); slot.dataset.v = want; }
+      }
+    }
+  </script>
+)}

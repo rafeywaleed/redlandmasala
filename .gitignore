@@ -12,3 +12,6 @@ source-assets/flow/
 source-assets/youtube/
 .claude/scheduled_tasks.lock
 source-assets/film/
+
+# Reference PDFs (large, not part of the site)
+*.pdf

@@ -251,6 +251,17 @@ function stop() {
   cleanups.forEach((f) => f()); cleanups = [];
 }
 /* dev tools: apply the chosen home hero to the incoming page before it is shown */
+function chosenLab(doc: Document, url: URL) {
+  let st: Record<string, string> = {};
+  try { st = JSON.parse(localStorage.getItem('rl-lab') || '{}'); } catch {}
+  (url.searchParams.get('lab') || '').split(',').forEach((p) => { const [k, v] = p.split(':'); if (k && v) st[k] = v; });
+  for (const [k, v] of Object.entries(st)) {
+    doc.documentElement.setAttribute(`data-lab-${k}`, v);
+    const slot = doc.querySelector<HTMLElement>(`[data-lab-slot="${k}"]`);
+    const t = doc.querySelector<HTMLTemplateElement>(`template[data-lab-alt="${k}:${v}"]`);
+    if (slot && t && slot.dataset.v !== v) { slot.replaceChildren(t.content.cloneNode(true)); slot.dataset.v = v; }
+  }
+}
 function chosenHero(doc: Document, url: URL) {
   const slot = doc.querySelector<HTMLElement>('[data-hero-slot]');
   if (!slot) return;
@@ -259,7 +270,7 @@ function chosenHero(doc: Document, url: URL) {
   const t = doc.querySelector<HTMLTemplateElement>(`template[data-hero-alt="${CSS.escape(k)}"]`);
   if (t) { slot.replaceChildren(t.content.cloneNode(true)); slot.dataset.variant = k; }
 }
-document.addEventListener('astro:before-swap', (e) => chosenHero(e.newDocument, e.to));
+document.addEventListener('astro:before-swap', (e) => { chosenHero(e.newDocument, e.to); chosenLab(e.newDocument, e.to); });
 
 document.addEventListener('astro:page-load', start);
 document.addEventListener('astro:before-swap', stop);

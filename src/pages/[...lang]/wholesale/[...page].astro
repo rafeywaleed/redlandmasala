@@ -21,7 +21,7 @@ const path = w.slug ? `/wholesale/${w.slug}/` : '/wholesale/';
 const hub = wholesale[lang][0];
 const img = photo(w.photo);
 const crumbs: [string, string][] = w.slug ? [[s.wholesale, '/wholesale/'], [w.nav, path]] : [[s.wholesale, path]];
-const service = { '@type': 'Service', name: w.h1, serviceType: 'Wholesale supply of masala and spices', provider: { '@id': abs('/#org') }, areaServed: ['Telangana', 'Hyderabad'], url: abs(href(lang, path)) };
+const service = { '@type': 'Service', name: w.h1, serviceType: 'Wholesale supply of masala and spices', provider: { '@id': abs('/#org') }, areaServed: ['Telangana', 'Andhra Pradesh', 'Karnataka', 'Maharashtra', 'India'], url: abs(href(lang, path)) };
 ---
 <Base lang={lang} path={path} title={w.title} description={w.meta} waText={s.waWholesale}
   schema={[breadcrumbs([[s.home, href(lang, '/')], ...crumbs.map(([n, p]) => [n, href(lang, p)] as [string, string])]), service, faqPage(w.faq)]}>

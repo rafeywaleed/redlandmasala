@@ -1,11 +1,11 @@
 ---
 // Development only: try the home page options and pick one. Not built when design.devTools is false.
 import Base from '../../layouts/Base.astro';
-import { design, heroOptions, introOptions } from '../../config/design';
+import { design, heroOptions, introOptions, labAxes, labDefaults } from '../../config/design';
 export const getStaticPaths = () => (design.devTools ? [{ params: { proto: undefined } }] : []);
 ---
 <Base lang="en" path="/prototypes/" noindex title="Design prototypes | RedLand Masala" description="Development page for choosing home page designs.">
-  <div class="lab" data-lab data-hero-default={design.hero} data-intro-default={design.intro}>
+  <div class="lab" data-lab data-lab-defaults={JSON.stringify(labDefaults)} data-hero-default={design.hero} data-intro-default={design.intro}>
     <header class="wrap top">
       <h1>Design prototypes</h1>
       <p>Press "Use this" and the home page switches to that design. The choice is saved in this browser only.</p>
@@ -39,12 +39,36 @@ export const getStaticPaths = () => (design.devTools ? [{ params: { proto: undef
           <li class="card" data-card="intro" data-id={o.id}>
             <div class="info"><h3>{o.name}</h3><p>{o.note}</p></div>
             {o.id === 'minimal'
-              ? <div class="screen"><iframe src="/intro/" title="Preview of the minimal intro" loading="lazy"></iframe></div>
+              ? <div class="screen"><iframe src="/intro/index.html" title="Preview of the minimal intro" loading="lazy"></iframe></div>
               : <div class="screen empty"><span>Hero shows at once</span></div>}
             <div class="act"><button type="button" class="btn btn-primary use" data-use>Use this</button>{o.id === 'minimal' && <a class="tlink" href="/?intro=minimal&replay" data-astro-reload>Play it on the home page</a>}</div>
           </li>
         ))}
       </ul>
+    </section>
+
+    <section class="wrap block studio" aria-labelledby="studio-h">
+      <div class="head">
+        <h2 id="studio-h">Design studio: fonts, colours, cards, sections</h2>
+        <div class="seg" role="group" aria-label="Studio preview size"><button type="button" data-ssize="phone" aria-pressed="true">Phone</button><button type="button" data-ssize="desk" aria-pressed="false">Desktop</button></div>
+      </div>
+      <p class="muted">Pick an option in each group and the live home page next to it changes. Every choice is saved in this browser and also applies to the real site while you browse.</p>
+      <div class="studio-grid" data-studio>
+        <div class="controls">
+          {labAxes.map((a) => (
+            <fieldset data-axis={a.key}>
+              <legend>{a.title}</legend>
+              <p class="why small">{a.why}</p>
+              <div class="opts">
+                {a.options.map((o) => (
+                  <label class="opt"><input type="radio" name={'lab-' + a.key} value={o.id} /><span class="ob"><strong>{o.name}</strong><span class="small">{o.note}</span></span></label>
+                ))}
+              </div>
+            </fieldset>
+          ))}
+        </div>
+        <div class="stage"><div class="sframe"><iframe title="Live preview of the home page" data-sframe></iframe></div></div>
+      </div>
     </section>
 
     <p class="wrap foot small muted">To make a choice the default for every visitor, set it in src/config/design.ts. Setting devTools to false there removes this page and its menu link.</p>
@@ -58,6 +82,7 @@ export const getStaticPaths = () => (design.devTools ? [{ params: { proto: undef
     const def = { hero: lab.dataset.heroDefault!, intro: lab.dataset.introDefault! };
     const get = (k: 'hero' | 'intro') => localStorage.getItem(`rl-${k}`) || def[k];
     const cards = [...lab.querySelectorAll<HTMLElement>('[data-card]')];
+    const labNames = (st: Record<string, string>) => [...lab.querySelectorAll<HTMLElement>('[data-axis]')].map((f) => { const i = f.querySelector<HTMLInputElement>('input[value="' + st[f.dataset.axis!] + '"]'); return (f.querySelector('legend')?.textContent || '') + ' ' + (i?.nextElementSibling?.querySelector('strong')?.textContent?.split('.')[0] || ''); }).join(', ');
     const paint = () => {
       cards.forEach((c) => {
         const used = get(c.dataset.card as 'hero' | 'intro') === c.dataset.id;
@@ -66,14 +91,35 @@ export const getStaticPaths = () => (design.devTools ? [{ params: { proto: undef
         b.setAttribute('aria-pressed', String(used)); b.textContent = used ? 'In use' : 'Use this';
       });
       const name = (k: 'hero' | 'intro') => cards.find((c) => c.dataset.card === k && c.dataset.id === get(k))?.querySelector('h3')?.textContent;
-      lab.querySelector('[data-now]')!.textContent = `Home page now: hero ${name('hero')} / ${name('intro')}`;
+      const st = readLab(); const ch = labNames(st);
+      lab.querySelector('[data-now]')!.textContent = `Home page now: hero ${name('hero')} / ${name('intro')} / ${ch}`;
     };
+    const defs = JSON.parse(lab.dataset.labDefaults!) as Record<string, string>;
+    const readLab = (): Record<string, string> => { try { return { ...defs, ...JSON.parse(localStorage.getItem('rl-lab') || '{}') }; } catch { return { ...defs }; } };
+    const sframe = lab.querySelector<HTMLIFrameElement>('[data-sframe]')!;
+    let focus = 'cats';
+    const paintStudio = () => {
+      const st = readLab();
+      lab.querySelectorAll<HTMLInputElement>('[data-axis] input').forEach((i) => { i.checked = st[i.name.slice(4)] === i.value; });
+      const q = Object.entries(st).map(([k, v]) => k + ':' + v).join(',');
+      const want = '/?lab=' + q;
+      if (sframe.dataset.q !== q) { sframe.dataset.q = q; sframe.src = want; }
+    };
+    sframe.addEventListener('load', () => {
+      try { const el = sframe.contentDocument?.querySelector('[data-lab-slot="' + focus + '"]')?.firstElementChild as HTMLElement | null | undefined; el?.scrollIntoView({ block: 'start' }); } catch {}
+    });
+    lab.querySelectorAll<HTMLInputElement>('[data-axis] input').forEach((i) => i.addEventListener('change', () => {
+      const st = readLab(); const k = i.name.slice(4); st[k] = i.value; localStorage.setItem('rl-lab', JSON.stringify(st));
+      focus = ['cats', 'promise', 'watch'].includes(k) ? k : 'cats'; paintStudio(); paint();
+    }));
+    const ss = [...lab.querySelectorAll<HTMLButtonElement>('[data-ssize]')];
+    ss.forEach((b) => b.addEventListener('click', () => { lab.classList.toggle('sdesk', b.dataset.ssize === 'desk'); ss.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
     cards.forEach((c) => c.querySelector('[data-use]')!.addEventListener('click', () => {
       localStorage.setItem(`rl-${c.dataset.card}`, c.dataset.id!);
       if (c.dataset.card === 'intro') sessionStorage.removeItem('rl-intro-seen');
       paint();
     }));
-    lab.querySelector('[data-reset]')!.addEventListener('click', () => { localStorage.removeItem('rl-hero'); localStorage.removeItem('rl-intro'); sessionStorage.removeItem('rl-intro-seen'); paint(); });
+    lab.querySelector('[data-reset]')!.addEventListener('click', () => { localStorage.removeItem('rl-hero'); localStorage.removeItem('rl-intro'); localStorage.removeItem('rl-lab'); sessionStorage.removeItem('rl-intro-seen'); paint(); });
     const fit = () => lab.querySelectorAll<HTMLElement>('.frame').forEach((f) => f.style.setProperty('--k', String(f.clientWidth / 1440)));
     const sizes = [...lab.querySelectorAll<HTMLButtonElement>('[data-size]')];
     sizes.forEach((b) => b.addEventListener('click', () => {
@@ -81,7 +127,7 @@ export const getStaticPaths = () => (design.devTools ? [{ params: { proto: undef
     }));
     const ro = new ResizeObserver(fit); lab.querySelectorAll('.frame').forEach((f) => ro.observe(f));
     document.addEventListener('astro:before-swap', () => ro.disconnect(), { once: true });
-    paint();
+    paint(); paintStudio();
   };
   document.addEventListener('astro:page-load', wire);
 </script>
@@ -118,4 +164,24 @@ export const getStaticPaths = () => (design.devTools ? [{ params: { proto: undef
   .act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4); padding: 0 var(--s2) var(--s2); }
   .use[aria-pressed="true"] { --bg: var(--leaf); --bd: var(--leaf); }
   .foot { max-width: none; }
+  .studio-grid { display: grid; gap: var(--s6); align-items: start; }
+  .controls { display: grid; gap: var(--s5); }
+  fieldset { border: 0; display: grid; gap: var(--s2); min-width: 0; }
+  legend { font-family: var(--font-display); font-weight: 750; font-size: 1.15rem; padding: 0; }
+  .why { color: var(--ink-muted); }
+  .opts { display: grid; gap: var(--s2); }
+  .opt { position: relative; display: block; cursor: pointer; }
+  .opt input { position: absolute; opacity: 0; inset: 0; }
+  .ob { display: grid; gap: 2px; padding: var(--s3) var(--s4); border-radius: var(--radius-s); background: var(--card); box-shadow: 0 0 0 1px var(--rule); transition: box-shadow var(--t-state) var(--ease-out), background var(--t-state) var(--ease-out); }
+  .ob span { color: var(--ink-muted); }
+  .opt input:checked + .ob { box-shadow: 0 0 0 3px var(--leaf); background: color-mix(in oklab, var(--leaf) 7%, var(--card)); }
+  .opt input:focus-visible + .ob { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .stage { position: sticky; top: calc(var(--header) + var(--s3)); order: -1; }
+  .sframe { height: min(62svh, 640px); border-radius: calc(var(--radius) + 6px); overflow: hidden; background: var(--ink); box-shadow: 0 0 0 1px var(--rule); }
+  .sframe iframe { width: 100%; height: 100%; border: 0; background: var(--paper); }
+  @media (min-width: 1000px) {
+    .studio-grid { grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); }
+    .stage { order: 0; } .sframe { height: calc(100svh - var(--header) - var(--s7)); max-height: 900px; width: 400px; margin-inline: auto; }
+    .lab.sdesk .sframe { width: 100%; }
+  }
 </style>

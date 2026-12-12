@@ -5,6 +5,10 @@ import Icon from '../../components/Icon.astro';
 import Pack from '../../components/Pack.astro';
 import HeroSlot from '../../components/HeroSlot.astro';
 import IntroGate from '../../components/IntroGate.astro';
+import LabSlot from '../../components/LabSlot.astro';
+import CatsIndex from '../../components/CatsIndex.astro';
+import CatsMosaic from '../../components/CatsMosaic.astro';
+import PurePromise from '../../components/PurePromise.astro';
 import SpiceShelf from '../../components/SpiceShelf.astro';
 import CardGrid from '../../components/CardGrid.astro';
 import Stores from '../../components/Stores.astro';
@@ -35,6 +39,8 @@ const formats = [
   <IntroGate lang={lang} slot="overlay" />
   <HeroSlot lang={lang} />
 
+  <LabSlot name="cats">
+    <Fragment slot="a">
   <section class="cats" aria-labelledby="rooms-h">
     <h2 class="sr-only" id="rooms-h">{L('Shop by category', 'విభాగాలు')}</h2>
     <div class="wrap rooms">
@@ -48,6 +54,10 @@ const formats = [
       ))}
     </div>
   </section>
+    </Fragment>
+    <Fragment slot="b"><CatsIndex lang={lang} /></Fragment>
+    <Fragment slot="c"><CatsMosaic lang={lang} /></Fragment>
+  </LabSlot>
 
   <section class="section best">
     <div class="wrap">
@@ -63,11 +73,17 @@ const formats = [
     </div>
   </section>
 
+  <LabSlot name="promise">
+    <Fragment slot="a"></Fragment>
+    <Fragment slot="b"><PurePromise lang={lang} v="b" /></Fragment>
+    <Fragment slot="c"><PurePromise lang={lang} v="c" /></Fragment>
+  </LabSlot>
+
   <section class="section statement">
     <span class="wash w2" aria-hidden="true" style="--pg:var(--haldi);--o:.35"></span>
     <div class="wrap">
       <h2 data-ink>{L(`${site.variants} masalas and spice powders, made by one family business in Telangana for home kitchens, kirana shelves and hotel pots.`, `${site.variants} రకాల మసాలాలు, పొడులు. ఇంటి వంటిల్లు, కిరాణా అర, హోటల్ పాత్ర కోసం తెలంగాణలో ఒక కుటుంబ సంస్థ తయారు చేస్తుంది.`)}</h2>
-      <p class="lead muted" data-reveal>{L('Deccan Food Products makes the RedLand range at its works on MP Road, Kohir.', 'డెక్కన్ ఫుడ్ ప్రొడక్ట్స్ RedLand ఉత్పత్తులను కోహిర్ ఎంపీ రోడ్‌లో తయారు చేస్తుంది.')}</p>
+      <p class="lead muted" data-reveal>{L('Deccan Food Products makes the RedLand range at its works on MP Road, Kohir. RedLand reaches kitchens across Telangana, Andhra Pradesh, Karnataka and Maharashtra, and ships across India.', 'డెక్కన్ ఫుడ్ ప్రొడక్ట్స్ RedLand ఉత్పత్తులను కోహిర్ ఎంపీ రోడ్‌లో తయారు చేస్తుంది. తెలంగాణ, ఆంధ్రప్రదేశ్, కర్ణాటక, మహారాష్ట్రలోని వంటిళ్లకు, దేశమంతటా RedLand చేరుతుంది.')}</p>
       <a class="tlink" href={href(lang, '/our-story/')}>{L('Read our story', 'మా కథ చదవండి')}</a>
     </div>
   </section>
@@ -126,17 +142,33 @@ const formats = [
     </ul>
   </section>
 
+  <LabSlot name="watch">
+    <Fragment slot="a">
   <section class="section watch dark">
     <div class="wrap grid12">
       <div class="w-copy"><h2>{L('Watch RedLand', 'RedLand వీడియో')}</h2><p class="muted">{L('From our YouTube channel.', 'మా యూట్యూబ్ ఛానల్ నుంచి.')}</p><a class="tlink" href={site.social.youtube} target="_blank" rel="noopener">{L('Visit the channel', 'ఛానల్ చూడండి')}</a></div>
       <div class="player">
         <button type="button" data-yt={site.video.id} aria-label={L('Play the RedLand video', 'వీడియో ప్లే చేయండి')}>
-          <img src={`/video/yt-${site.video.id}.webp`} alt="" width="1280" height="720" loading="lazy" />
+          <img src={`/video/yt-${site.video.id}.webp`} alt="" width="1280" height="720" loading="lazy" /><span class="shade" aria-hidden="true"></span>
           <span class="pl"><Icon name="play" size={28} /></span>
         </button>
       </div>
     </div>
   </section>
+    </Fragment>
+    <Fragment slot="b">
+      <section class="section watch cine dark">
+        <div class="wrap"><div class="player wide">
+          <button type="button" data-yt={site.video.id} aria-label={L('Play the RedLand video', 'వీడియో ప్లే చేయండి')}>
+            <img src={`/video/yt-${site.video.id}.webp`} alt="" width="1280" height="720" loading="lazy" />
+            <span class="shade" aria-hidden="true"></span>
+            <span class="cap"><strong>{L('Watch RedLand', 'RedLand వీడియో')}</strong><span>{L('From our YouTube channel', 'మా యూట్యూబ్ ఛానల్ నుంచి')}</span></span>
+            <span class="pl"><Icon name="play" size={28} /></span>
+          </button>
+        </div></div>
+      </section>
+    </Fragment>
+  </LabSlot>
 
   <section class="section buy">
     <div class="wrap">
@@ -149,8 +181,8 @@ const formats = [
 <style>
   /* the category cards sit differently under each hero */
   .cats { position: relative; z-index: 3; padding-top: var(--s5); }
-  @media (min-width: 900px) { :global([data-hero-slot][data-variant="c"]) ~ .cats { margin-top: calc(var(--s8) * -1); padding-top: 0; } }
-  :global([data-hero-slot][data-variant="b"]) ~ .cats { margin-top: calc(var(--s9) * -1); padding-top: 0; }
+  @media (min-width: 900px) { :global([data-hero-slot][data-variant="c"] ~ [data-lab-slot="cats"]) .cats { margin-top: calc(var(--s8) * -1); padding-top: 0; } }
+  :global([data-hero-slot][data-variant="b"] ~ [data-lab-slot="cats"]) .cats { margin-top: calc(var(--s9) * -1); padding-top: 0; }
   .rooms { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--s3); }
   .room { position: relative; isolation: isolate; overflow: hidden; display: grid; min-width: 0; padding: var(--s4); background: var(--card); color: var(--ink); border-radius: var(--radius); box-shadow: var(--lift); text-decoration: none; transition: translate var(--t-hover) var(--ease-out), scale var(--t-press) var(--ease-press); }
   .room:active { scale: .98; }
@@ -203,6 +235,11 @@ const formats = [
   .w-copy { display: grid; gap: var(--s4); align-content: end; justify-items: start; }
   .player { position: relative; aspect-ratio: 16 / 9; }
   .player button { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; border-radius: var(--radius); background: #000; }
+  .shade { position: absolute; inset: 0; background: linear-gradient(to top, rgb(14 8 5 / .78), rgb(14 8 5 / .12) 55%, rgb(14 8 5 / .35)); pointer-events: none; }
+  .cap { position: absolute; left: var(--s5); bottom: var(--s5); display: grid; gap: 2px; text-align: left; color: var(--white); }
+  .cap strong { font-family: var(--font-display); font-size: var(--fs-h3); }
+  .cap span { font-size: var(--fs-small); opacity: .85; }
+  .cine { padding-block: var(--s9); } .player.wide { aspect-ratio: 21 / 9; min-height: 240px; }
   .player img { width: 100%; height: 100%; object-fit: cover; transition: scale var(--t-art) var(--ease-out); }
   .player :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: var(--radius); }
   .pl { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 76px; height: 76px; border-radius: var(--pill); display: grid; place-content: center; background: var(--laterite); color: var(--white); transition: scale var(--t-state) var(--ease-out); }

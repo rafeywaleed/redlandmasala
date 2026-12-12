@@ -35,7 +35,7 @@ const { lang } = Astro.props;
         const key = (e) => { if (e.key === 'Escape') end(); };
         el.hidden = false; root.classList.add('intro-on');
         addEventListener('message', hear); addEventListener('keydown', key); skip.addEventListener('click', end);
-        frame.src = '/intro/?embed';
+        frame.src = '/intro/index.html?embed'; // full file name: the dev server has no folder index for public/
         const lock = () => { if (!done) { behind().forEach((n) => (n.inert = true)); el.focus({ preventScroll: true }); } };
         document.readyState === 'loading' ? addEventListener('DOMContentLoaded', lock, { once: true }) : lock();
         setTimeout(end, 20000);

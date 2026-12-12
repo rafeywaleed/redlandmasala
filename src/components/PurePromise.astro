@@ -1,0 +1,70 @@
+---
+// "What is not in the pack." v=b: a bold three-line banner. v=c: a larger story panel.
+import { href, pick, type Lang } from '../i18n';
+import { site } from '../config/site';
+interface Props { lang: Lang; v: 'b' | 'c' }
+const { lang, v } = Astro.props;
+const L = <T,>(en: T, te: T) => pick(lang, en, te);
+const points = [
+  [L('Ground in Kohir', 'కోహిర్‌లో నూరినది'), L('Made at our own works on MP Road, Kohir.', 'కోహిర్ MP రోడ్డులోని మా సొంత యూనిట్‌లో తయారీ.')],
+  [L('No ajinomoto, no tasting salt', 'అజినోమోటో, టేస్టింగ్ సాల్ట్ లేవు'), L('The flavour comes from the spice itself.', 'రుచి మసాలా నుంచే వస్తుంది.')],
+  [L('Licensed and certified', 'లైసెన్స్, సర్టిఫికేషన్'), L(`FSSAI ${site.fssai}. ISO certified company.`, `FSSAI ${site.fssai}. ISO సర్టిఫైడ్ సంస్థ.`)],
+  [L(`Family run since ${site.since}`, `${site.since} నుంచి కుటుంబ సంస్థ`), L('The same people answer your WhatsApp.', 'మీ వాట్సాప్‌కు జవాబిచ్చేది అదే మనుషులు.')],
+];
+---
+{v === 'b' ? (
+  <section class="pp b section" aria-labelledby="pp-h">
+    <div class="wrap">
+      <p class="eyebrow">{L('Never in a RedLand pack', 'RedLand ప్యాక్‌లో ఎప్పుడూ ఉండనివి')}</p>
+      <h2 id="pp-h">
+        <span class="ln"><span class="s"><span class="sr-only">{L('No ', 'లేదు: ')}</span>{L('Ajinomoto', 'అజినోమోటో')}</span></span>
+        <span class="ln"><span class="s"><span class="sr-only">{L('No ', 'లేదు: ')}</span>{L('Tasting salt', 'టేస్టింగ్ సాల్ట్')}</span></span>
+        <span class="ln hot">{L('Just spice.', 'మసాలా మాత్రమే.')}</span>
+      </h2>
+      <p class="lead muted">{L('We never reach for the shortcut. What you taste is the spice, not an additive.', 'షార్ట్‌కట్ మేం వాడం. మీకు తెలిసే రుచి మసాలాదే, కలిపిన పదార్థానిది కాదు.')}</p>
+      <a class="tlink" href={href(lang, '/our-story/')}>{L('How we make it', 'మేం ఎలా తయారు చేస్తాం')}</a>
+    </div>
+  </section>
+) : (
+  <section class="pp c section" aria-labelledby="pp-h">
+    <div class="wrap">
+      <div class="panel">
+        <div class="lt">
+          <p class="eyebrow">{L('The RedLand promise', 'RedLand వాగ్దానం')}</p>
+          <h2 id="pp-h">{L('The taste should come from the spice.', 'రుచి మసాలా నుంచే రావాలి.')}</h2>
+          <p class="lead">{L('No ajinomoto. No tasting salt. Just chillies, turmeric, coriander and the rest, ground and packed the way a kitchen would.', 'అజినోమోటో లేదు. టేస్టింగ్ సాల్ట్ లేదు. మిరప, పసుపు, ధనియాలు ఇంకా మిగతావి, వంటింట్లో లాగే నూరి ప్యాక్ చేస్తాం.')}</p>
+        </div>
+        <ul class="pts">{points.map(([h, p], n) => <li><span class="n" aria-hidden="true">{String(n + 1).padStart(2, '0')}</span><span><strong>{h}</strong><span class="d">{p}</span></span></li>)}</ul>
+      </div>
+    </div>
+  </section>
+)}
+<style>
+  .pp { position: relative; overflow: clip; }
+  .eyebrow { font-size: var(--fs-small); letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--laterite); margin-bottom: var(--s4); }
+  .b { background: var(--paper-2); }
+  .b .wrap { display: grid; gap: var(--s4); justify-items: start; }
+  .b h2 { display: grid; font-size: clamp(2.9rem, 9.5vw + .5rem, 9rem); line-height: .96; letter-spacing: -.035em; font-weight: 800; font-stretch: 84%; }
+  :global(html:lang(te)) .b h2 { font-size: clamp(2.1rem, 6vw + .5rem, 5.2rem); line-height: 1.25; letter-spacing: 0; }
+  .ln { display: block; }
+  .s { position: relative; display: inline-block; color: var(--ink-muted); }
+  .s::after { content: ""; position: absolute; left: -2%; right: -2%; top: 54%; height: .09em; background: var(--laterite); transform-origin: left; border-radius: 99px; }
+  @supports (animation-timeline: view()) {
+    .s::after { animation: strike linear both; animation-timeline: view(); animation-range: entry 25% cover 38%; }
+    @keyframes strike { from { scale: 0 1; } to { scale: 1 1; } }
+  }
+  .hot { color: var(--laterite); }
+  .lead { max-width: 34ch; }
+  .c { background: var(--ink); color: var(--paper); padding-block: var(--section); }
+  .panel { display: grid; gap: var(--s7); }
+  .c h2 { font-size: var(--fs-h1); max-width: 14ch; line-height: 1.04; margin-bottom: var(--s5); }
+  :global(html:lang(te)) .c h2 { font-size: var(--fs-h2); line-height: 1.35; }
+  .c .eyebrow { color: var(--haldi); }
+  .c .lead { max-width: 40ch; opacity: .86; }
+  .pts { list-style: none; display: grid; gap: 0; border-top: 1px solid color-mix(in oklab, var(--paper) 22%, transparent); }
+  .pts li { display: grid; grid-template-columns: auto 1fr; gap: var(--s4); padding: var(--s5) 0; border-bottom: 1px solid color-mix(in oklab, var(--paper) 22%, transparent); }
+  .n { font-family: var(--font-display); font-weight: 700; color: var(--haldi); min-width: 2.2ch; }
+  .pts strong { display: block; font-size: 1.15rem; margin-bottom: var(--s1); }
+  .d { display: block; opacity: .78; }
+  @media (min-width: 900px) { .panel { grid-template-columns: 1.1fr 1fr; gap: var(--s9); align-items: end; } }
+</style>

@@ -6,7 +6,7 @@ export type IntroId = 'none' | 'minimal';
 
 export const design: { devTools: boolean; hero: HeroId; intro: IntroId } = {
   devTools: true,
-  hero: 'c',
+  hero: 'b',
   intro: 'none',
 };
 
@@ -20,3 +20,41 @@ export const introOptions: { id: IntroId; name: string; note: string }[] = [
   { id: 'none', name: 'No intro', note: 'The page opens straight on the hero.' },
   { id: 'minimal', name: 'Minimal white animation', note: 'About 9 seconds, once per visit, with a skip button: ginger, garlic and spices turn into the logo.' },
 ];
+
+// ───── Design lab: every other choice the home page and the whole site can switch between.
+// Each axis is stored per browser (key rl-lab) while devTools is on. `def` is what every visitor gets.
+export type LabAxis = { key: string; title: string; why: string; def: string; options: { id: string; name: string; note: string }[] };
+export const labAxes: LabAxis[] = [
+  { key: 'type', title: 'Fonts', def: 'a', why: 'Headings carry the brand. Telugu always uses Anek Telugu.', options: [
+    { id: 'a', name: 'A. Anek + Hanken', note: 'Current. Clean, friendly sans, same family in English and Telugu.' },
+    { id: 'b', name: 'B. Fraunces serif', note: 'Warm editorial serif for headings, the look of premium food brands and cookbooks.' },
+    { id: 'c', name: 'C. Bricolage bold', note: 'Characterful, chunky grotesk. Loud on shelves, great on phones.' },
+  ] },
+  { key: 'pal', title: 'Colours', def: 'a', why: 'Red stays the brand. The rest changes the mood.', options: [
+    { id: 'a', name: 'A. Current', note: 'Cream paper, laterite red, turmeric yellow.' },
+    { id: 'b', name: 'B. Kumkum and cream', note: 'Deeper red, richer saffron, softer cream. More premium.' },
+    { id: 'c', name: 'C. Fresh market', note: 'Brighter red and leaf green on warm white. Lighter, more everyday.' },
+  ] },
+  { key: 'surface', title: 'Card style', def: 'a', why: 'How product and category cards sit on the page.', options: [
+    { id: 'a', name: 'A. Flat', note: 'Current soft cards.' },
+    { id: 'b', name: 'B. Bezel', note: 'A fine outer frame around each card, like a pack in a display tray.' },
+  ] },
+  { key: 'grain', title: 'Paper texture', def: 'off', why: 'A very light grain over the page, like printed packaging.', options: [
+    { id: 'off', name: 'Off', note: 'Clean.' }, { id: 'on', name: 'On', note: 'Subtle paper grain.' },
+  ] },
+  { key: 'cats', title: 'Category showcase', def: 'a', why: 'The first thing under the hero: Powders, Masalas, Pastes, Blends.', options: [
+    { id: 'a', name: 'A. Four cards', note: 'Current: three packs and a watercolour blot per card.' },
+    { id: 'b', name: 'B. Big index', note: 'Large numbered rows. Hover or scroll and the packs rise. Reads like a menu.' },
+    { id: 'c', name: 'C. Colour mosaic', note: 'One tall tile in each category colour, packs fanned out, uneven sizes.' },
+  ] },
+  { key: 'promise', title: 'Pure promise (no ajinomoto)', def: 'b', why: 'Says clearly what is not in the pack.', options: [
+    { id: 'a', name: 'A. None', note: 'No promise section.' },
+    { id: 'b', name: 'B. Three-line banner', note: 'Big, short and bold: no ajinomoto, no tasting salt, only spices.' },
+    { id: 'c', name: 'C. Story panel', note: 'Larger panel with a headline and the reasons to trust the pack.' },
+  ] },
+  { key: 'watch', title: 'Video block', def: 'a', why: 'YouTube loads only when pressed, so the page stays fast.', options: [
+    { id: 'a', name: 'A. Side by side', note: 'Current: text left, shadowed poster with play button right.' },
+    { id: 'b', name: 'B. Full-bleed cinema', note: 'A wide dark poster across the page with a large play button.' },
+  ] },
+];
+export const labDefaults = Object.fromEntries(labAxes.map((a) => [a.key, a.def])) as Record<string, string>;

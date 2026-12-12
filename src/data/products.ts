@@ -64,6 +64,19 @@ export const products: Product[] = [
     uses: ['Avakaya', 'Pickles', 'Marinades'], usesTe: ['ఆవకాయ', 'పచ్చళ్లు', 'మారినేడ్'],
     flipkart: FK + 'redland-rai-mustard-powder-500-g/p/itm65f09796a387e' }),
 
+  P({ slug: 'kashmiri-lal', category: 'powders', name: 'Kashmiri Lal Red Chilli Powder', nameTe: 'కాశ్మీరీ లాల్ మిర్చి పొడి', nameHi: 'कश्मीरी लाल मिर्च पाउडर', pigment: '#B11226', grams: [50, 100, 500], kg: [1],
+    summary: 'A deep red chilli powder prized for rich colour with a gentle heat, for curries, tandoori and gravies.', summaryTe: 'తక్కువ ఘాటుతో గాఢమైన ఎరుపు రంగు ఇచ్చే కాశ్మీరీ మిర్చి పొడి.',
+    uses: ['Tandoori', 'Gravies', 'Marinades'], usesTe: ['తందూరి', 'గ్రేవీలు', 'మారినేడ్'] }),
+  P({ slug: 'garlic-powder', category: 'powders', name: 'Garlic Powder', nameTe: 'వెల్లుల్లి పొడి', nameHi: 'लहसुन पाउडर', pigment: '#CFC6B2', grams: [50, 100, 500], kg: [1],
+    summary: 'Dried garlic ground fine, for rubs, marinades, chutney powders and quick gravies.', summaryTe: 'రబ్‌లు, మారినేడ్‌లు, కారం పొడులకు మెత్తగా నూరిన ఎండు వెల్లుల్లి.',
+    uses: ['Marinades', 'Rubs', 'Podis'], usesTe: ['మారినేడ్', 'రబ్', 'పొడులు'] }),
+  P({ slug: 'pickle-chilli', category: 'powders', name: 'Green Mango Pickles Chilli Powder', nameTe: 'పచ్చి మామిడి పచ్చడి కారం', pigment: '#7C9A3A', grams: [500],
+    summary: 'A chilli powder made for pickles, with the right grind and colour for mango, lemon and mixed pickles.', summaryTe: 'మామిడి, నిమ్మ, మిక్స్‌డ్ పచ్చళ్ల కోసం సరైన రంగు, నూరుడుతో కారం పొడి.',
+    uses: ['Mango pickle', 'Lemon pickle', 'Avakaya'], usesTe: ['మామిడి పచ్చడి', 'నిమ్మ పచ్చడి', 'ఆవకాయ'] }),
+  P({ slug: 'kasuri-methi', category: 'powders', name: 'Kasuri Methi', nameTe: 'కసూరీ మేతి', nameHi: 'कसूरी मेथी', pigment: '#267A40',
+    summary: 'Dried fenugreek leaf, crushed over butter gravies, parathas and dals for a savoury, slightly bitter aroma.', summaryTe: 'బటర్ గ్రేవీలు, పరాఠాలు, పప్పుపై చల్లే ఎండిన మెంతి ఆకు.',
+    uses: ['Butter gravies', 'Paratha', 'Dal'], usesTe: ['బటర్ గ్రేవీలు', 'పరాఠా', 'పప్పు'] }),
+
   // ───── Masalas
   P({ slug: 'chicken', category: 'masalas', name: 'Chicken Masala', nameTe: 'చికెన్ మసాలా', nameHi: 'चिकन मसाला', pigment: '#C4471F', sachets: [1, 2, 5, 10], grams: [50, 100, 200, 500], kg: [1],
     summary: 'A blend for chicken curry and roast, with Kashmiri chilli for colour and whole-spice warmth.', summaryTe: 'కాశ్మీరీ మిర్చి రంగు, ఘుమఘుమలాడే మసాలాలతో చికెన్ కూర, రోస్ట్ కోసం.',
@@ -190,8 +203,18 @@ export const products: Product[] = [
     summary: 'Whole spices for the potli bag, used in paya, nihari, Hyderabadi biryani and haleem.', summaryTe: 'పాయా, నిహారీ, బిర్యానీ, హలీమ్ కోసం మూట మసాలా.',
     uses: ['Paya', 'Nihari', 'Biryani', 'Haleem'], usesTe: ['పాయా', 'నిహారీ', 'బిర్యానీ', 'హలీమ్'] }),
 
+  P({ slug: 'kitchen-king', category: 'masalas', name: 'Kitchen King Masala', nameTe: 'కిచెన్ కింగ్ మసాలా', pigment: '#E0742A', grams: [50, 100, 500], kg: [1],
+    summary: 'An all-round blend for paneer, mixed vegetables and everyday gravies.', summaryTe: 'పనీర్, మిక్స్‌డ్ వెజ్, రోజువారీ గ్రేవీలకు అన్నిటికీ సరిపోయే మసాలా.',
+    uses: ['Paneer', 'Mixed veg', 'Gravies'], usesTe: ['పనీర్', 'మిక్స్‌డ్ వెజ్', 'గ్రేవీలు'] }),
+  P({ slug: 'gobi-manchurian', category: 'masalas', name: 'Gobi Manchuria Masala', nameTe: 'గోబీ మంచూరియా మసాలా', pigment: '#E8B820', grams: [50, 100, 500], kg: [1],
+    summary: 'A crisp-coating and sauce mix for restaurant-style gobi manchurian at home.', summaryTe: 'ఇంట్లోనే రెస్టారెంట్ స్టైల్ గోబీ మంచూరియా కోసం కోటింగ్, సాస్ మిక్స్.',
+    uses: ['Gobi manchurian', 'Baby corn', 'Paneer'], usesTe: ['గోబీ మంచూరియా', 'బేబీ కార్న్', 'పనీర్'] }),
+  P({ slug: 'manchurian', category: 'masalas', name: 'Manchurian Masala', nameTe: 'మంచూరియన్ మసాలా', pigment: '#A5192A', grams: [50, 100, 500], kg: [1],
+    summary: 'Indo-Chinese manchurian flavour for chicken, veg balls and gravies.', summaryTe: 'చికెన్, వెజ్ బాల్స్, గ్రేవీలకు ఇండో చైనీస్ మంచూరియన్ రుచి.',
+    uses: ['Chicken manchurian', 'Veg balls', 'Gravy'], usesTe: ['చికెన్ మంచూరియా', 'వెజ్ బాల్స్', 'గ్రేవీ'] }),
+
   // ───── Pastes
-  P({ slug: 'ginger-garlic-paste', category: 'pastes', name: "Kohir’s Ginger Garlic Paste", nameTe: 'అల్లం వెల్లుల్లి పేస్ట్', nameHi: 'अदरक लहसुन पेस्ट', pigment: '#C9B27C', sachets: [2, 3, 5], grams: [100, 200, 500], kg: [1, 5, 10],
+  P({ slug: 'ginger-garlic-paste', category: 'pastes', name: "Kohir’s Ginger Garlic Paste", nameTe: 'అల్లం వెల్లుల్లి పేస్ట్', nameHi: 'अदरक लहसुन पेस्ट', pigment: '#C9B27C', sachets: [2, 3, 5], grams: [50, 100, 200, 500], kg: [1, 5, 10, 25, 50],
     summary: 'Made with Kohir ginger, ready for gravies, biryani and marinades. Sachets to 10 kg tubs.', summaryTe: 'కోహిర్ అల్లంతో చేసిన పేస్ట్. సాషేల నుంచి 10 కిలోల టబ్‌ల వరకు.',
     uses: ['Biryani', 'Gravies', 'Marinades'], usesTe: ['బిర్యానీ', 'గ్రేవీలు', 'మారినేడ్'],
     ingredients: 'Ginger, garlic, salt and acetic acid.', flipkart: FK + 'redland-ginger-garlic-paste/p/itma03ddf8153f77', legacy: ['ggpaste.html'] }),

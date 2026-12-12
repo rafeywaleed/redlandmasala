@@ -1,0 +1,65 @@
+---
+// Category showcase B: a large numbered index. Packs rise beside the row on hover and at the centre of a phone screen.
+import Pack from './Pack.astro';
+import { categories, inCategory, bySlug } from '../data/products';
+import { href, pick, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const L = <T,>(en: T, te: T) => pick(lang, en, te);
+const blurb: Record<string, [string, string]> = {
+  powders: ['Haldi, mirchi, dhaniya and more, ground fine.', 'పసుపు, కారం, ధనియాలు ఇంకా మరెన్నో.'],
+  masalas: ['Biryani, chicken, mutton, veg and street food.', 'బిర్యానీ, చికెన్, మటన్, వెజ్, స్ట్రీట్ ఫుడ్.'],
+  pastes: ['Kohir ginger garlic paste, sachet to 50 kg.', 'కోహిర్ అల్లం వెల్లుల్లి పేస్ట్, సాషే నుంచి 50 కిలోల వరకు.'],
+  blends: ['Garam, special garam and Bhojwar.', 'గరం, స్పెషల్ గరం, భోజ్‌వార్.'],
+};
+---
+<section class="idx section" aria-labelledby="idx-h">
+  <div class="wrap">
+    <p class="eyebrow">{L('Shop by kind', 'రకం ప్రకారం')}</p>
+    <h2 id="idx-h" class="sr-only">{L('Shop by category', 'విభాగాలు')}</h2>
+    <ol>
+      {categories.map((c, n) => (
+        <li style={`--pg:${c.pigment}`}>
+          <a data-center href={href(lang, `/spices/${c.slug}/`)}>
+            <span class="no">{String(n + 1).padStart(2, '0')}</span>
+            <span class="txt">
+              <span class="title">{L(c.name, c.nameTe)}</span>
+              <span class="small muted">{L(blurb[c.slug][0], blurb[c.slug][1])} · {inCategory(c.slug).length} {L('products', 'ఉత్పత్తులు')}</span>
+            </span>
+            <span class="packs" aria-hidden="true">{c.cover.map((slug) => <span class="p"><Pack product={bySlug(slug)} lang={lang} sizes="120px" widths={[120, 240]} /></span>)}</span>
+            <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+<style>
+  .idx { padding-top: var(--s7); }
+  .eyebrow { font-size: var(--fs-small); letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--laterite); margin-bottom: var(--s5); }
+  ol { list-style: none; border-top: 1px solid var(--rule); }
+  li { border-bottom: 1px solid var(--rule); }
+  a { position: relative; isolation: isolate; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s4) var(--s5); min-height: 120px; padding: var(--s5) 0; text-decoration: none; overflow: clip; }
+  a::before { content: ""; position: absolute; inset: 0 calc(var(--gutter) * -1); z-index: -1; background: var(--pg); opacity: 0; scale: 1 .6; transform-origin: bottom; transition: opacity var(--t-reveal) var(--ease-out), scale var(--t-reveal) var(--ease-out); }
+  .no { font-family: var(--font-display); font-size: var(--fs-small); font-weight: 700; color: var(--ink-muted); min-width: 2.2ch; }
+  .txt { display: grid; gap: var(--s1); min-width: 0; }
+  .title { font-family: var(--font-display); font-weight: 800; font-stretch: 88%; font-size: clamp(2.4rem, 7vw + .6rem, 6.5rem); line-height: .98; letter-spacing: -.02em; transition: translate var(--t-reveal) var(--ease-out); }
+  :global(html:lang(te)) .title { font-family: var(--font-telugu); font-weight: 700; line-height: 1.2; font-size: clamp(2rem, 5vw + .6rem, 4.5rem); }
+  .packs { position: absolute; right: clamp(56px, 8vw, 120px); bottom: 0; display: flex; align-items: flex-end; gap: var(--s2); height: 100%; translate: 0 70%; opacity: 0; transition: translate var(--t-reveal) var(--ease-out), opacity var(--t-state) var(--ease-out); pointer-events: none; }
+  .p { display: block; height: clamp(72px, 9vw, 130px); }
+  .p:nth-child(1) { rotate: -6deg; } .p:nth-child(3) { rotate: 6deg; }
+  .go { display: grid; place-content: center; width: 52px; height: 52px; border-radius: var(--pill); border: 1px solid var(--rule); transition: background var(--t-state) var(--ease-out), color var(--t-state) var(--ease-out), rotate var(--t-hover) var(--ease-out); }
+  @media (max-width: 719px) {
+    .packs { opacity: .0; }
+    a.is-active .packs { opacity: 1; translate: 0 8%; right: 56px; }
+    .p { height: 84px; }
+    .go { width: 44px; height: 44px; }
+  }
+  @media (hover: hover) {
+    a:hover::before { opacity: .16; scale: 1 1; } a:hover .packs { opacity: 1; translate: 0 8%; } a:hover .title { translate: 10px 0; }
+    a:hover .go { background: var(--ink); color: var(--paper); rotate: -45deg; }
+  }
+  a.is-active::before, a:focus-visible::before { opacity: .16; scale: 1 1; }
+  a.is-active .go, a:focus-visible .go { background: var(--ink); color: var(--paper); rotate: -45deg; }
+  @media (prefers-reduced-motion: reduce) { a::before, .packs, .title, .go { transition: none; } }
+</style>

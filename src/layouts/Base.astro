@@ -2,6 +2,8 @@
 import '@fontsource-variable/hanken-grotesk';
 import '../styles/tokens.css';
 import '../styles/base.css';
+import '../styles/lab.css';
+import { design, labDefaults } from '../config/design';
 import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -15,11 +17,13 @@ interface Props { lang: Lang; path: string; title: string; description: string; 
 const { lang, path, title, description, overDark, schema = [], waText, hideFabMobile, image = '/og.jpg', noindex } = Astro.props;
 const s = t(lang);
 const canonical = abs(href(lang, path));
+const labEarly = "(()=>{try{var d=document.documentElement,q=new URLSearchParams(location.search),s={};try{s=JSON.parse(localStorage.getItem(\"rl-lab\")||\"{}\")}catch(e){}(q.get(\"lab\")||\"\").split(\",\").forEach(function(p){var a=p.split(\":\");if(a[0]&&a[1])s[a[0]]=a[1]});for(var k in s)d.setAttribute(\"data-lab-\"+k,s[k]);if(q.has(\"preview\"))d.classList.add(\"preview\")}catch(e){}})()";
 ---
 <!doctype html>
-<html lang={lang === 'te' ? 'te' : 'en-IN'} class="no-js">
+<html lang={lang === 'te' ? 'te' : 'en-IN'} class="no-js" {...Object.fromEntries(Object.entries(labDefaults).map(([k, v]) => [`data-lab-${k}`, v]))}>
   <head>
     <meta charset="utf-8" />
+    {design.devTools && <script is:inline data-astro-rerun set:html={labEarly} />}
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
