@@ -249,7 +249,7 @@ function start() {
   const later = () => ctx?.add(() => scrollMotion());
   const id = typeof requestIdleCallback === 'function' ? requestIdleCallback(later, { timeout: 1200 }) : window.setTimeout(later, 300);
   cleanups.push(() => ('cancelIdleCallback' in window ? cancelIdleCallback(id) : clearTimeout(id)));
-  menu(); centerActive(); hero(); const scene = document.querySelector<HTMLElement>(".journey"); if(scene) cleanups.push(journey(scene)); media(); catalogue(); sizes(); form(); analytics();
+  menu(); centerActive(); hero(); const scene = document.querySelector<HTMLElement>(".journey,.harvest"); if(scene) cleanups.push(journey(scene)); media(); catalogue(); sizes(); form(); analytics();
   document.fonts.ready.then(() => ScrollTrigger.refresh());
 }
 function stop() {

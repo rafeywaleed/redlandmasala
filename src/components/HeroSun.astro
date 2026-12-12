@@ -6,11 +6,11 @@ import { bySlug, productPath } from '../data/products';
 import { t, href, pick, type Lang } from '../i18n';
 
 import { wa } from '../lib/links';
-interface Props { lang: Lang }
-const { lang } = Astro.props;
+interface Props { lang: Lang; harvest?:boolean }
+const { lang, harvest=false } = Astro.props;
 const s = t(lang);
 const L = <T,>(en: T, te: T) => pick(lang, en, te);
-const lineup = ['hyderabadi-biryani','ginger-garlic-paste','mirchi'];
+const lineup = harvest ? ['haldi','mirchi','ginger-garlic-paste','hyderabadi-biryani','chicken'] : ['hyderabadi-biryani','ginger-garlic-paste','mirchi'];
 ---
 <section class="hero on-dark">
  <div class="wrap hero-in">
@@ -33,8 +33,8 @@ const lineup = ['hyderabadi-biryani','ginger-garlic-paste','mirchi'];
     {Array.from({length:48},(_,i)=><path transform={`rotate(${7.5*i} 300 265)`} d="M285 36Q300 6 315 36Q300 28 285 36M300 28v-8" opacity=".8"/>)}
     </g>
    </svg>
-   <div class="packs" data-pointer>
-    {lineup.map((slug,n)=><a class={`p p${n}`} href={href(lang,productPath(bySlug(slug)))}><Pack product={bySlug(slug)} lang={lang} sizes="(max-width: 799px) 39vw, 22vw" eager priority={n===1}/></a>)}
+   <div class:list={["packs",{pantry:harvest}]} data-pointer={!harvest}>
+    {lineup.map((slug,n)=><a class={`p p${n}`} href={href(lang,productPath(bySlug(slug)))}>{harvest && (n===1 || n===2) ? <img class:list={['front',n===1?'yellow':'bottle']} fetchpriority="high" src={n===1?'/journey/chilli.webp':'/journey/jar.webp'} alt={L(bySlug(slug).name,bySlug(slug).nameTe)} /> : <Pack product={bySlug(slug)} lang={lang} sizes="(max-width: 799px) 39vw, 22vw" eager priority={n===1}/>}</a>)}
    </div>
   </div>
  </div>
@@ -78,4 +78,14 @@ h1 em{color:#ffcf62}
 .actions a{font-size:14px;padding-inline:12px;min-height:48px}
 }
 :global(html:lang(te)) .hero h1{line-height:1.35;letter-spacing:0}
+
+.pantry .p{rotate:none!important;display:flex;align-items:flex-end;justify-content:center;animation:none!important;filter:drop-shadow(0 9px 8px #400a004a)}
+.pantry .p0,.pantry .p4{bottom:23%;width:22%;height:47%;z-index:0}
+.pantry .p0{left:-2%}.pantry .p4{right:-2%}
+.pantry .p1,.pantry .p3{bottom:18%;width:31%;height:61%;z-index:1}
+.pantry .p1{left:10%}.pantry .p3{right:10%}
+.pantry .p2{left:32%;width:36%;bottom:12%;height:77%;z-index:2}
+.front{height:100%;width:100%;object-fit:fill}
+.yellow{clip-path:polygon(1% 1%,97% 0,96% 6%,91% 11%,92% 21%,90% 38%,92% 53%,91% 73%,92% 80%,91% 84%,99% 95%,99% 99%,3% 99%,3% 95%,10% 87%,9% 79%,11% 73%,10% 52%,12% 41%,8% 38%,6% 18%,8% 11%,1% 6%)}
+.bottle{width:154%;max-width:none;flex:none;pointer-events:none;clip-path:polygon(28% 7%,30% 5%,40% 3%,60% 3%,70% 5%,72% 7%,72% 17%,76% 23%,76% 29%,73% 33%,73% 75%,76% 81%,75% 89%,72% 93%,65% 96%,50% 97.5%,35% 96%,28% 93%,25% 89%,24% 81%,27% 75%,27% 33%,24% 29%,24% 23%,28% 17%)}
 </style>

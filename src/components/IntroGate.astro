@@ -20,7 +20,7 @@ const { lang } = Astro.props;
         const choice = (dev && (q.get('intro') || read('localStorage', 'rl-intro'))) || el.dataset.default;
         const forced = q.has('replay');
         let hero = q.get('hero') || read('localStorage','rl-hero');
-        if (location.hash || !['minimal','original'].includes(choice) || q.has('preview') || (!forced && hero === 'e')) return;
+        if (location.hash || !['minimal','original'].includes(choice) || q.has('preview') || (!forced && ['e','f'].includes(hero || ''))) return;
         if (!forced && (read('sessionStorage', 'rl-intro-seen') || matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
         try { sessionStorage.setItem('rl-intro-seen', '1'); } catch {}
         const frame = el.querySelector('iframe'), skip = el.querySelector('button'), root = document.documentElement;

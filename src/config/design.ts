@@ -1,7 +1,7 @@
 // Design choices for the home page.
 // devTools: adds "Prototypes" to the menu and lets you try other designs in your own browser.
 //           Set it to false before launch; only the hero and intro named below are then built.
-export type HeroId = 'a' | 'b' | 'c' | 'd' | 'e';
+export type HeroId = 'a' | 'b' | 'c' | 'd' | 'e' | 'f';
 export type IntroId = 'none' | 'minimal' | 'original';
 
 export const design: { devTools: boolean; hero: HeroId; intro: IntroId } = {
@@ -11,6 +11,7 @@ export const design: { devTools: boolean; hero: HeroId; intro: IntroId } = {
 };
 
 export const heroOptions: { id: HeroId; name: string; note: string }[] = [
+  { id: 'f', name: 'F. From the sun to the shelf', note: 'Scroll past the hero to watch its ingredients fill the three category cards.' },
   { id: 'e', name: 'E. From whole to packed', note: 'Scroll through three ingredients becoming three products. Try the stage buttons to jump between steps.' },
   { id: 'd', name: 'D. Telangana sun', note: 'Three signature packs against a saffron sun, with direct links to each product.' },
   { id: 'a', name: 'A. Video', note: 'The first version: your video footage, a serif headline and earthy colours.' },
