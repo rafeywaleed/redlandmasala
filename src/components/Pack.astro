@@ -1,20 +1,21 @@
 ---
+import {shopName,type ShopLang} from "../i18n/shop";
 // Packshot, or an intentional typographic carton when a product has no photo yet.
 import { Picture } from 'astro:assets';
 import { packImage } from '../lib/images';
 import type { Product } from '../data/products';
 import type { Lang } from '../i18n';
-interface Props { product: Product; lang: Lang; sizes?: string; eager?: boolean; priority?: boolean; widths?: number[] }
-const { product: p, lang, sizes = '(max-width: 640px) 45vw, 280px', eager, priority = eager, widths = [200, 360, 520, 720] } = Astro.props;
+interface Props { local?:ShopLang; product: Product; lang: Lang; sizes?: string; eager?: boolean; priority?: boolean; widths?: number[] }
+const { product: p, local, lang, sizes = '(max-width: 640px) 45vw, 280px', eager, priority = eager, widths = [200, 360, 520, 720] } = Astro.props;
 const img = packImage(p.slug);
-const alt = lang === 'te' ? `RedLand ${p.nameTe} ప్యాక్` : `RedLand ${p.name} pack`;
+const alt = Astro.props.local?shopName(Astro.props.local,p.slug): lang === 'te' ? `RedLand ${p.nameTe} ప్యాక్` : `RedLand ${p.name} pack`;
 ---
 {img ? (
   <Picture src={img} alt={alt} formats={['avif']} fallbackFormat="webp" widths={widths.filter((w) => w <= img.width + 200)} sizes={sizes} loading={eager ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} class="pack-img" pictureAttributes={{ class: 'pack' }} />
 ) : (
   <span class="pack carton" style={`--c:${p.pigment};--ci:${p.ink}`} role="img" aria-label={alt}>
     <span class="carton-brand">RedLand</span>
-    <span class="carton-name" aria-hidden="true">{lang==="te"?p.nameTe:p.name}</span>
+    <span class="carton-name" aria-hidden="true">{local?shopName(local,p.slug):lang==="te"?p.nameTe:p.name}</span>
   </span>
 )}
 <style is:global>

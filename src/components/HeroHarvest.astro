@@ -1,8 +1,9 @@
 ---
+import {shop,type ShopLang} from "../i18n/shop";
 import HeroSun from './HeroSun.astro';
 import {href,pick,type Lang} from '../i18n';
 import {inCategory} from '../data/products';
-interface Props {lang:Lang}
+interface Props { local?:ShopLang;lang:Lang}
 const {lang}=Astro.props;
 const L=(a:string,b:string)=>pick(lang,a,b);
 const list=[
@@ -10,17 +11,19 @@ const list=[
  ['pastes',L('Pastes','పేస్ట్‌లు'),'#e8ab32'],
  ['masalas',L('Masalas & blends','మసాలాలు & మిశ్రమాలు'),'#8f9b42']
 ] as const;
+const {local}=Astro.props;
+const copy=local?shop[local]:null;
 ---
 <div class="harvest">
- <HeroSun lang={lang} harvest/>
+ <HeroSun {local} lang={lang} harvest/>
  <canvas class="flight" aria-hidden="true"></canvas>
- <section class="wrap shelves" aria-label={L('Shop by category','విభాగాలు')}>
+ <section dir="ltr" class="wrap shelves" aria-label={copy?.explore??L('Shop by category','విభాగాలు')}>
   {list.map(([slug,name,pigment],n)=>
-   <a class="tile" data-center href={href(lang,'/spices/'+slug+'/')} style={`--color:${pigment};--art:url(/art/bloom-${n+1}.webp)`}>
+   <a class="tile" data-center href={local?'#'+slug:href(lang,'/spices/'+slug+'/')} style={`--color:${pigment};--art:url(/art/bloom-${n+1}.webp)`}>
     <span class="wash-art"></span>
     <canvas class="pack-scene" aria-hidden="true"></canvas>
-    <span class="caption">{name}</span>
-    <span class="small muted">{inCategory(slug).length} {L('products','ఉత్పత్తులు')}</span>
+    <span class="caption" dir="auto">{copy?.categories[slug]??name}</span>
+    <span class="small muted">{inCategory(slug).length} {copy?.count??L('products','ఉత్పత్తులు')}</span>
     <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 17L17 3M4 3H17V16"/></svg>
    </a>)}
  </section>

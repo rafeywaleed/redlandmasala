@@ -1,4 +1,5 @@
 ---
+import Languages from './Languages.astro';
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import Pack from './Pack.astro';
@@ -11,7 +12,6 @@ interface Props { lang: Lang; path: string; overDark?: boolean }
 const { lang, path, overDark } = Astro.props;
 const s = t(lang);
 const nav = [['/spices/', s.spices], ['/wholesale/', s.wholesale], ['/our-story/', s.story], ['/kitchen/', s.kitchen], ['/where-to-buy/', s.buy], ['/contact/', s.contact]];
-const other: Lang = lang === 'en' ? 'te' : 'en';
 const te = lang === 'te';
 ---
 <header class:list={['site-head', { 'over-dark': overDark }]} data-header>
@@ -23,7 +23,7 @@ const te = lang === 'te';
     </nav>
     <div class="tools">
       <a class="quick-find" href={href(lang,'/spices/#find')} aria-label={s.search}><Icon name="search" /></a>
-      <a class="lang" href={href(other, path)} hreflang={other === 'te' ? 'te-IN' : 'en-IN'} lang={other} data-lang={other}>{other === 'te' ? 'తెలుగు' : 'English'}</a>
+      <Languages {lang} {path}/>
       <a class="btn btn-leaf head-wa" href={wa(s.waGeneral)} data-ev="whatsapp_click" rel="noopener"><Icon name="whatsapp" /><span>{s.whatsapp}</span></a>
       <button class="burger" type="button" aria-expanded="false" aria-controls="menu" data-menu-open><span></span><span></span><span class="sr-only">{s.menu}</span></button>
     </div>
@@ -32,10 +32,7 @@ const te = lang === 'te';
 <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label={s.menu} data-menu hidden>
   <div class="menu-top">
     <a class="brand" href={href(lang, '/')}><Logo /></a>
-    <div class="seg" role="group" aria-label="Language">
-      <a href={href('en', path)} lang="en" aria-current={!te ? 'true' : undefined} data-lang="en">EN</a>
-      <a href={href('te', path)} lang="te" aria-current={te ? 'true' : undefined} data-lang="te">తెలుగు</a>
-    </div>
+    <Languages {lang} {path}/>
     <button type="button" class="menu-close" data-menu-close><span aria-hidden="true"></span><span class="sr-only">{s.close}</span></button>
   </div>
   <div class="menu-body">
@@ -82,7 +79,6 @@ const te = lang === 'te';
   .menu-dev { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 56px; padding-inline: var(--s4); border: 1.5px dashed color-mix(in oklab, var(--ink) 45%, transparent); border-radius: var(--radius); text-decoration: none; font-weight: 600; }
   .menu-dev small { font-weight: 400; font-size: var(--fs-small); color: var(--ink-muted); }
   .tools { display: flex; align-items: center; gap: var(--s2); }
-  .lang { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; padding-inline: var(--s3); text-decoration: none; border: 1px solid color-mix(in oklab, currentColor 28%, transparent); border-radius: var(--radius); font-size: var(--fs-small); }
   .head-wa { min-height: 44px; display: none; }
   .burger { width: 44px; height: 44px; display: grid; place-content: center; gap: 7px; }
   .burger span:not(.sr-only) { width: 24px; height: 1.5px; background: currentColor; }
@@ -92,9 +88,6 @@ const te = lang === 'te';
   .menu[hidden] { display: none; }
   .menu-top { display: flex; align-items: center; gap: var(--s3); height: var(--header); flex: none; padding-inline: var(--gutter); border-bottom: 1px solid var(--rule); }
   .menu-top .brand { margin-right: auto; width: 100px; }
-  .seg { display: flex; padding: 3px; border-radius: var(--pill); background: var(--paper-2); }
-  .seg a { min-height: 38px; min-width: 48px; display: grid; place-content: center; padding-inline: var(--s3); border-radius: var(--pill); text-decoration: none; font-size: var(--fs-small); font-weight: 600; }
-  .seg a[aria-current] { background: var(--ink); color: var(--paper); }
   .menu-close { width: 44px; height: 44px; flex: none; border-radius: var(--pill); background: var(--ink); position: relative; }
   .menu-close span:not(.sr-only)::before, .menu-close span:not(.sr-only)::after { content: ""; position: absolute; left: 13px; top: 21px; width: 18px; height: 2px; background: var(--paper); rotate: 45deg; }
   .menu-close span:not(.sr-only)::after { rotate: -45deg; }

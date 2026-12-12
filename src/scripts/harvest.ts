@@ -13,12 +13,12 @@ function prepare(im:HTMLImageElement){
  const pixels=ctx.getImageData(0,0,off.width,off.height),d=pixels.data;
  for(let n=0;n<d.length;n+=4){
   const min=Math.min(d[n],d[n+1],d[n+2]);
-  d[n+3]=255*(1-step(min,204,242))*step(d[n+3],75,205)
+  d[n+3]=255*(1-step(min,196,239))*step(d[n+3],115,228)
  }
  ctx.putImageData(pixels,0,0);prepared.set(im,off)
 }
 function paint(g:CanvasRenderingContext2D,imgs:Images,i:number,h:number,t:number){
- const jar=i===1,seal=step(t,.77,.91),fan=step(t,.88,1),fill=step(t,.48,.78);
+ const jar=i===1,seal=step(t,.77,.91),fan=step(t,.88,1),fill=step(t,.415,.755);
  const size=Math.min(jar?280:230,h*.81)*(1+.10*fan);
  const bottom=h-12,top=bottom-size;
  
@@ -124,7 +124,7 @@ function sample(sheet:HTMLCanvasElement,k:number){
  let seed=1946;
  const random=()=> (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296;
  const points:Grain[]=[];
- for(let n=0;n<36000&&points.length<3200;n++){
+ for(let n=0;n<36000&&points.length<4600;n++){
   const x=random(),y=random(),p=4*(Math.floor(y*side)*side+Math.floor(x*side));
   if(data[p+3]<160)continue;
   points.push({x:x-.5,y:y-.5,delay:.48*(1-y)+.52*random(),drift:random()-.5,size:.45+random()*1.35,color:'rgb('+data[p]+','+data[p+1]+','+data[p+2]+')'})
@@ -148,12 +148,12 @@ export function mount(root:HTMLElement){
   const rect=root.getBoundingClientRect(),stage=lineup.getBoundingClientRect(),boxes=cards.map(c=>c.getBoundingClientRect());
   if(rect.bottom<0||rect.top>innerHeight||!stage.width)return;
   const base=stage.top+stage.height*.9;
-  const start=Math.min(innerHeight*.72,base-rect.top-15);
+  const start=Math.min(innerHeight*.83,base-rect.top-5);
   const end=Math.min(innerHeight*.14,100);
   const t=reduce.matches?1:clamp((start-base)/(start-end));
   if(last===t)return;
   last=t;root.classList.toggle('finished',t>=.985);
-  const top=base-stage.width*.26;
+  const top=base-stage.width*.36;
   const height=boxes[0].bottom-top;
   overlay.style.top=top-rect.top+'px';overlay.style.height=height+'px';
   const g=context(overlay,rect.width,height);
@@ -175,58 +175,73 @@ export function mount(root:HTMLElement){
    const mouth=box.bottom-top-12*ratio-size*(i===1?.96:i===0?.945:.93);
    const sx=stage.left-rect.left+unit*[.235,.487,.775][i],sy=base-top+unit*[-.067,-.03,-.058][i];
    const w=unit*[.218,.252,.213][i];
-   const travel=step(t,.025,.52);
-   const x=mix(sx,target,travel),y=mix(sy,mouth-size*(i===1?.25:.35),travel);
+   // Start breaking the silhouettes at their source. The centre follows
+   // a descending arc and reaches the neck with a vertical tangent.
+   const travel=step(t,.015,.41);
+   const x=mix(sx,target,travel),y=mix(sy,mouth-size*.50,travel*travel);
    if(t<.18){
     g.save();g.translate(sx,sy+w*.32);g.scale(1,.16);
     const shadow=g.createRadialGradient(0,0,0,0,0,w*.65);
     shadow.addColorStop(0,'#36070299');shadow.addColorStop(1,'#36070200');g.globalAlpha=1-step(t,0,.18);g.fillStyle=shadow;g.fillRect(-w,-w,w*2,w*2);g.restore()
    }
    if(i===1){
-    const merge=step(t,.045,.46),fade=1-step(t,.25,.465);
+    const merge=step(t,.015,.255),fade=1-step(t,.15,.317);
     sprite(1,x-w*.24*(1-merge),y-w*.032,w*(.78-.45*merge),fade);
     sprite(4,x+w*.25*(1-merge),y+w*.045,w*(.63-.37*merge),fade);
-    if(t<.23||!imgs.jar?.naturalWidth)continue;
-    // Overlapping morsels use the actual paste texture from the jar shoulder.
-    const photo=imgs.jar,amount=step(t,.23,.43),run=step(t,.36,.56);
-    const width=Math.min(w*.29,size*.31);
-    const endY=mouth+size*.003;
-    const close=step(t,.54,.778);
-    const cx=mix(x,target,close),cy=mix(y,endY,close);
-    const mass=width*amount*(1-step(t,.45,.62));
+    if(t<.10||!imgs.jar?.naturalWidth)continue;
+    // Rounded ribbon. Vary both edges independently, then shade across
+    // the flow and carry small flecks down it with the scroll position.
+    const amount=step(t,.10,.255),run=step(t,.202,.416),tail=step(t,.49,.766);
+    const width=Math.min(w*.27,size*.235)*amount;
+    const endY=mouth+size*.004;
+    const cy=mix(y,endY,tail),cx=mix(x,target,tail);
+    const length=(endY-cy)*run;
+    const radius=(f:number)=>width*(1-tail**4)*(
+      .21+.028*Math.sin(f*14-t*41)+.39*(1-run)+.21*(1-f)**3*(1-tail)+.11*f**6);
+    const center=(f:number)=>mix(cx,target,run*step(f,0,.86))+width*.052*Math.sin(pi*f)*Math.sin(27*t-4*f);
     g.save();g.beginPath();
-    for(let n=0;n<42;n++){
-     const a=n*2.4,r=Math.sqrt(n/42)*mass*.85;
-     const rad=mass*(.35+.09*Math.sin(n*65));
-     const xx=cx+Math.cos(a)*r,yy=cy+Math.sin(a)*r*.62;
-     g.moveTo(xx+rad,yy);g.arc(xx,yy,rad,0,pi*2)
+    const r=radius(0);
+    g.moveTo(cx-r,cy);
+    g.bezierCurveTo(cx-r*1.22,cy-r*.73,cx+r*.76,cy-r*.95,cx+r,cy);
+    for(let n=0;n<=48;n++){
+     const f=n/48;g.lineTo(center(f)+radius(f),cy+length*f);
     }
-    for(let j=0;j<=62;j++){
-     const f=j/62*run;
-     const xx=mix(cx,target,f)+Math.sin(f*pi)*width*.055*Math.sin(33*t+f*6);
-     const yy=mix(cy,endY,f);
-     const r=width*(.23+.03*Math.cos(17*f-t*65)+.24*(1-f)**3)*run*(1-close);
-     g.moveTo(xx+r,yy);g.arc(xx,yy,r,0,pi*2)
+    const tip=center(1),lip=radius(1);
+    g.quadraticCurveTo(tip,cy+length+lip*(1.25-run*.92),tip-lip,cy+length);
+    for(let n=48;n>=0;n--){
+     const f=n/48;g.lineTo(center(f)-radius(f),cy+length*f);
     }
-    g.clip();
-    const spread=width*1.2;
-    g.drawImage(photo,195,175,224,59,cx-spread,cy-spread,spread*2,Math.max(1,endY-cy+spread*1.6));
+    g.closePath();g.clip();
+    const extent=Math.max(.1,r);
+    const shade=g.createLinearGradient(cx-extent,0,cx+extent,0);
+    ['#ad722c','#e3b967','#ffe09b','#eac278','#b77c32'].forEach((color,n)=>shade.addColorStop(n/4,color));
+    g.fillStyle=shade;g.fill();
+    for(let n=0;n<390;n++){
+     const f=((n*.618+t*2)%1)*1.6-.6;
+     const dx=Math.sin(n*93.83)*radius(Math.max(0,f));
+     const yy=cy+f*(f<0?r*1.5:length);
+     g.fillStyle=n%3?'#88512158':'#fff6bf91';
+     g.fillRect(center(Math.max(0,f))+dx,yy,.6+n%4*.28,.7+n%5*.31);
+    }
     g.restore();
     continue;
    }
-   const fade=step(t,.11,.39);
+   const fade=step(t,.023,.207);
    sprite(i,x,y,w*(1-.14*fade),1-fade);
    if(!fade)continue;
    const colors=i===0?['#9d1a06','#ed4313','#bd2305','#fa6620']:['#663316','#b6681b','#894319','#da8f35'];
-   const fine=Math.min(1.2,Math.max(.66,ratio));
+   const fine=Math.min(1.34,Math.max(.73,ratio*1.15));
    for(const [j,p] of grains[i].entries()){
-    const release=step(t,.10+p.delay*.2,.32+p.delay*.16);
+    const release=step(t,.012+p.delay*.096,.135+p.delay*.11);
     if(!release)continue;
-    const f=clamp((t-.22-p.delay*.36)/.205);
+    const f=clamp((t-.054-p.delay*.335)/.365);
     if(f>=1)continue;
-    const drift=Math.sin(f*pi)*p.drift*w*.38;
-    const xx=mix(x+w*p.x*(1-.38*release),target+p.drift*size*.145,f)+drift;
-    const yy=mix(y+w*p.y*(1-.38*release),mouth+1,f*f);
+    // Separate flight times leave a trailing plume on wide layouts.
+    // The last third funnels straight down, even on the long left arc.
+    const fan=Math.sin(f*pi);
+    const drift=fan*p.drift*w*.46;
+    const xx=mix(sx+w*p.x,target+p.drift*size*.16,1-(1-f)**2.8)+drift*(1-f);
+    const yy=mix(sy+w*p.y,mouth+1,f*f)-fan*(w*(.19+p.drift*.44)+Math.abs(sx-target)*.06);
     const r=p.size*fine*release;
     g.fillStyle=release<.54?p.color:colors[j%4];g.fillRect(xx,yy,r,r)
    }

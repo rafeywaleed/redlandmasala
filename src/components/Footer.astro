@@ -5,7 +5,7 @@ import { t, href, type Lang } from '../i18n';
 import { site } from '../config/site';
 import { categories } from '../data/products';
 interface Props { lang: Lang; path: string }
-const { lang, path } = Astro.props;
+const { lang } = Astro.props;
 const s = t(lang);
 const socials = [['instagram', 'Instagram', site.social.instagram], ['facebook', 'Facebook', site.social.facebook], ['youtube', 'YouTube', site.social.youtube], ['x', 'X', site.social.x]] as const;
 const wholesale = lang === 'te'

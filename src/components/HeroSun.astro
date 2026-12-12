@@ -1,4 +1,5 @@
 ---
+import {shop,shopName,type ShopLang} from "../i18n/shop";
 // Hero B: solid red with five packs standing in a row.
 import Pack from './Pack.astro';
 import Icon from './Icon.astro';
@@ -6,24 +7,26 @@ import { bySlug, productPath } from '../data/products';
 import { t, href, pick, type Lang } from '../i18n';
 
 import { wa } from '../lib/links';
-interface Props { lang: Lang; harvest?:boolean }
+interface Props { local?:ShopLang; lang: Lang; harvest?:boolean }
 const { lang, harvest=false } = Astro.props;
 const s = t(lang);
 const L = <T,>(en: T, te: T) => pick(lang, en, te);
 const lineup = harvest ? ['haldi','mirchi','ginger-garlic-paste','hyderabadi-biryani','chicken'] : ['hyderabadi-biryani','ginger-garlic-paste','mirchi'];
+const {local}=Astro.props;
+const copy=local?shop[local]:null;
 ---
 <section class="hero on-dark">
  <div class="wrap hero-in">
   <div class="copy">
-   <p class="origin">{L('Kohir, Telangana  ·  Since 1994','కోహిర్, తెలంగాణ  ·  1994 నుంచి')}</p>
-   <h1>{lang==='en'?<>The taste of<br/><em>Telangana.</em></>:'తెలంగాణ రుచి.'}</h1>
-   <p class="sub">{L('From a spoonful of ginger garlic paste to the final sprinkle of biryani masala, bring RedLand to your kitchen.', 'కోహిర్ అల్లం వెల్లుల్లి పేస్ట్ నుంచి బిర్యానీ మసాలా వరకు, మీ వంటింటికి రెడ్‌ల్యాండ్ రుచులు.')}</p>
+   <p class="origin">{copy?.origin??L('Kohir, Telangana  ·  Since 1994','కోహిర్, తెలంగాణ  ·  1994 నుంచి')}</p>
+   <h1>{copy?copy.title:lang==='en'?<>The taste of<br/><em>Telangana.</em></>:'తెలంగాణ రుచి.'}</h1>
+   <p class="sub">{copy?.sub??L('From a spoonful of ginger garlic paste to the final sprinkle of biryani masala, bring RedLand to your kitchen.', 'కోహిర్ అల్లం వెల్లుల్లి పేస్ట్ నుంచి బిర్యానీ మసాలా వరకు, మీ వంటింటికి రెడ్‌ల్యాండ్ రుచులు.')}</p>
    <div class="actions">
-    <a class="btn btn-paper" href={href(lang,'/spices/')}>{L('Explore spices','మసాలాలు చూడండి')} <span aria-hidden="true">→</span></a>
-    <a class="btn btn-line" href={wa(s.waGeneral)} data-ev="whatsapp_click"><Icon name="whatsapp"/>{s.orderWa}</a>
+    <a class="btn btn-paper" href={local?'#spices':href(lang,'/spices/')}>{copy?.explore??L('Explore spices','మసాలాలు చూడండి')} <span aria-hidden="true">→</span></a>
+    <a class="btn btn-line" href={wa(copy?.hello??s.waGeneral)} data-ev="whatsapp_click"><Icon name="whatsapp"/>{copy?.order??s.orderWa}</a>
    </div>
   </div>
-  <div class="lineup">
+  <div class="lineup" dir="ltr">
    <svg viewBox="0 0 600 530" class="sun" aria-hidden="true">
     <defs><radialGradient id="heat"><stop stop-color="#ffcd59"/><stop offset="1" stop-color="#ee881f"/></radialGradient></defs>
     <circle cx="300" cy="265" r="221" fill="url(#heat)"/>
@@ -34,7 +37,7 @@ const lineup = harvest ? ['haldi','mirchi','ginger-garlic-paste','hyderabadi-bir
     </g>
    </svg>
    <div class:list={["packs",{pantry:harvest}]}>
-    {lineup.map((slug,n)=><a class={`p p${n}`} href={href(lang,productPath(bySlug(slug)))}><Pack product={bySlug(slug)} lang={lang} sizes="(max-width: 799px) 39vw, 22vw" eager priority={n===(harvest?2:1)}/></a>)}
+    {lineup.map((slug,n)=><a class={`p p${n}`} aria-label={local?shopName(local,slug):undefined} href={local?"#"+slug:href(lang,productPath(bySlug(slug)))}><Pack {local} product={bySlug(slug)} lang={lang} sizes="(max-width: 799px) 39vw, 22vw" eager priority={n===(harvest?2:1)}/></a>)}
    </div>
   </div>
  </div>

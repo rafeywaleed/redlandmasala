@@ -27,7 +27,7 @@ const lineup = ['haldi', 'hyderabadi-biryani', 'chicken', 'ginger-garlic-paste',
     </div>
     <div class="lineup">
       <span class="wash sun" aria-hidden="true" style="--pg:var(--haldi);--o:1;--mask:url(/art/bloom-1.webp)"></span>
-      <div class="packs" data-pointer>
+      <div class="packs">
         {lineup.map((slug, n) => <a class={`p p${n + 1}`} href={href(lang, productPath(bySlug(slug)))}><Pack product={bySlug(slug)} lang={lang} sizes="(max-width: 899px) 34vw, 17vw" eager priority={false} /></a>)}
       </div>
     </div>
@@ -56,7 +56,6 @@ const lineup = ['haldi', 'hyderabadi-biryani', 'chicken', 'ginger-garlic-paste',
   .p3 { left: 35%; width: 32%; height: 92%; z-index: 4; }
   .p4 { left: 63%; width: 27%; height: 72%; rotate: 3deg; z-index: 3; }
   .p5 { right: -1%; width: 19%; height: 60%; rotate: 9deg; z-index: 1; }
-  @media (hover: hover) { .p:hover { translate: 0 -16px; rotate: 0deg; z-index: 6; } }
   .p:focus-visible { translate: 0 -16px; rotate: 0deg; z-index: 6; }
   /* phones: packs, headline and both buttons fit on the first screen */
   @media (max-width: 899px) {

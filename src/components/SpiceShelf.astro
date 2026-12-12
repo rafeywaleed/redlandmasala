@@ -16,7 +16,6 @@ const i18 = lang === 'te' ? 1 : 0;
     <li>
       <a data-center href={href(lang, productPath(p))} style={`--pg:${p.pigment};--ci:${p.ink};--mask:url(/art/bloom-${(i % 4) + 1}.webp)`}>
         <span class="name">{short[p.slug][i18]}</span>
-        <span class="other" lang={lang === 'te' ? 'en' : 'te'}>{short[p.slug][1 - i18]}</span>
         <span class="uses">{pick(lang, p.uses, p.usesTe).slice(0, 3).join(', ')}</span>
         <span class="art">{photo(`spice-${p.slug}`) ? <span class="ph"><Picture src={photo(`spice-${p.slug}`)!} alt="" formats={['avif']} widths={[360, 560, 800]} sizes="(max-width: 899px) 50vw, 33vw" /></span> : <span class="splash" aria-hidden="true"></span>}<span class="pk"><Pack product={p} lang={lang} sizes="(max-width: 899px) 36vw, 18vw" /></span></span>
       </a>
@@ -31,7 +30,6 @@ const i18 = lang === 'te' ? 1 : 0;
   a:active { scale: .985; }
   .name { font-family: var(--font-display); font-weight: 800; font-stretch: 85%; font-size: clamp(1.9rem, 3.6vw + .8rem, 4.25rem); line-height: 1; }
   :global(html:lang(te)) .name { font-size: clamp(1.25rem, 5.4vw, 3.5rem); font-stretch: 80%; line-height: 1.35; overflow-wrap: anywhere; }
-  .other { font-family: var(--font-telugu); font-weight: 600; font-size: var(--fs-lead); line-height: 1.5; margin-top: var(--s1); }
   .uses { font-size: var(--fs-small); line-height: 1.45; margin-top: var(--s2); }
   .art { position: relative; display: block; margin-top: auto; height: clamp(200px, 26vw, 360px); flex: none; }
   .splash { position: absolute; inset: -4% -22% -24%; z-index: -1; background: #fff; opacity: .2; -webkit-mask: var(--mask) center / contain no-repeat; mask: var(--mask) center / contain no-repeat; scale: .9; transition: scale var(--t-art) var(--ease-out), rotate var(--t-art) var(--ease-out), opacity var(--t-art) var(--ease-out); }

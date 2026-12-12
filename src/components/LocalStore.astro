@@ -1,0 +1,86 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import {shop,shopName,type ShopLang} from '../i18n/shop';
+import {inCategory} from '../data/products';
+import {wa} from '../lib/links';
+import Languages from './Languages.astro';
+import Logo from './Logo.astro';
+import HeroHarvest from './HeroHarvest.astro';
+import Pack from './Pack.astro';
+interface Props {local:ShopLang}
+const {local}=Astro.props;
+const c=shop[local];
+const groups=['powders','pastes','masalas'] as const;
+---
+<!doctype html>
+<html lang={local} dir={local==='ur'?'rtl':'ltr'}>
+<head>
+ <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+ <title>{c.title} | RedLand</title><meta name="description" content={c.sub}/>
+ <link rel="canonical" href={new URL('/'+local+'/',Astro.site)} />
+</head>
+<body>
+<header class="wrap"><a href={'/'+local+'/'} aria-label="RedLand"><Logo/></a><Languages lang={local} path="/"/></header>
+<main>
+ <HeroHarvest {local} lang="en"/>
+ <div class="wrap" id="spices">
+  <input type="search" aria-label={c.search} placeholder={c.search}/>
+  <p role="status" hidden>{c.empty}</p>
+  {groups.map(id=><section id={id}>
+   <h2>{c.categories[id]}</h2>
+   <div class="products">
+    {inCategory(id).map(p=>{
+     const name=shopName(local,p.slug);
+     const sizes=[...p.sachets.map(v=>'₹'+v+' '+c.units[0]),...p.grams.map(v=>v+' '+c.units[1]),...p.kg.map(v=>v+' '+c.units[2])];
+     return <article id={p.slug} data-term={name+' '+p.name.toLowerCase()}>
+      <div class="photo"><Pack product={p} {local} lang="en" sizes="(max-width:640px) 40vw,240px"/></div>
+      <h3>{name}</h3><p>{sizes.join(local==='ur'?'، ':', ')||c.ask}</p>
+      <a class="btn btn-primary" href={wa(c.hello+' · '+name)}>{c.order}</a>
+     </article>
+    })}
+   </div>
+  </section>)}
+ </div>
+</main>
+<script>
+ import {mount} from '../scripts/harvest';
+ mount(document.querySelector<HTMLElement>('.harvest')!);
+ const search=document.querySelector<HTMLInputElement>('#spices input')!;
+ function filter(){
+  const q=search.value.toLowerCase().trim();
+  document.querySelectorAll<HTMLElement>('[data-term]').forEach(a=>a.hidden=!a.dataset.term!.includes(q));
+  document.querySelectorAll<HTMLElement>('#spices section').forEach(s=>s.hidden=!s.querySelector('article:not([hidden])'));
+  document.querySelector<HTMLElement>('#spices [role=status]')!.hidden=!!document.querySelector('article:not([hidden])')
+ }
+ search.addEventListener('input',filter);
+ document.querySelectorAll('.harvest a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{search.value='';filter()}));
+</script>
+<style>
+header{display:flex;align-items:center;justify-content:space-between;position:absolute;inset:0 0 auto;height:var(--header);color:white;z-index:10;--logo-box:#ffce55}
+header>a{width:115px}
+body,body :global(:is(h1,h2,h3,.caption,.btn)){font-family:system-ui,sans-serif;letter-spacing:0;line-height:1.55}
+body :global(.hero .copy h1){font-size:clamp(36px,5vw,86px);line-height:1.42;letter-spacing:0}
+body :global(.origin){letter-spacing:0}
+:global([lang=ur]) header :global(nav){left:0;right:auto}
+#spices{padding-block:38px 100px}
+input{padding:15px 24px;background:white;color:var(--ink);border:1px solid var(--rule);border-radius:30px;width:min(100%,450px)}
+section{padding-block:40px}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:16px;margin-top:24px}
+article{display:flex;flex-direction:column;background:white;padding:20px;border-radius:18px;gap:10px;scroll-margin:30px}
+article:target{outline:2px solid var(--laterite)}
+article[hidden],section[hidden]{display:none}
+.photo{height:210px;padding:12px}
+h3{font-size:21px}
+.btn{margin-top:auto;text-align:center;white-space:normal;font-size:15px;padding:10px}
+@media(max-width:600px){
+ .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ article{padding:10px;font-size:14px}
+ .photo{height:145px}
+ h3{font-size:17px}
+ body :global(.caption){font-size:12px}
+ body :global(.small){font-size:10px}
+}
+</style>
+</body>
+</html>

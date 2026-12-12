@@ -1,0 +1,38 @@
+---
+interface Props {lang:'en'|'te'|'ur'|'ml';path:string}
+const {lang,path}=Astro.props;
+const labels={en:'English',te:'తెలుగు',ur:'اردو',ml:'മലയാളം'};
+const list=Object.entries(labels);
+const anchor=path==="/spices/blends/"?"#masalas":path.startsWith('/spices/')?'#'+(path.split('/').filter(Boolean).pop() || 'spices'):'';
+const label={en:'Choose language',te:'భాష ఎంచుకోండి',ur:'زبان منتخب کریں',ml:'ഭാഷ തിരഞ്ഞെടുക്കുക'}[lang];
+---
+<details class="languages" dir="ltr">
+ <summary aria-label={label}>
+  {list.filter(([id])=>id!==lang).map(([id,name],i)=><span aria-hidden="true" lang={id} style={'--index:'+i}>{name}</span>)}
+  <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+ </summary>
+ <nav aria-label={label}>
+  {list.map(([id,name])=><a href={id==='en'?path:id==='te'?'/te'+path:'/'+id+'/'+anchor} data-astro-reload data-lang={id} lang={id} aria-current={lang===id?'true':undefined}>{name}</a>)}
+ </nav>
+</details>
+<style>
+.languages{position:relative;z-index:10}
+summary{list-style:none;cursor:pointer;display:grid;align-items:center;grid-template-columns:1fr auto;width:111px;min-height:44px;border:1px solid color-mix(in srgb,currentColor 32%,transparent);border-radius:var(--radius);padding:0 8px;font-size:14px}
+summary::-webkit-details-marker{display:none}
+summary span{grid-area:1/1;text-align:center;opacity:0}
+summary span:first-child{opacity:1}
+@media(prefers-reduced-motion:no-preference){
+ summary span{animation:language 9s calc(var(--index)*3s) infinite both}
+ @keyframes language{0%,28%{opacity:1;transform:none}33.33%,96%{opacity:0;transform:translateY(-3px)}97%{opacity:0;transform:translateY(3px)}100%{opacity:1;transform:none}}
+ summary span:not(:first-child){animation-fill-mode:none}
+}
+nav{position:absolute;top:calc(100% + 7px);right:0;background:var(--card);color:var(--ink);border-radius:14px;padding:6px;box-shadow:0 10px 32px #28090026;min-width:148px}
+a{min-height:44px;display:flex;align-items:center;justify-content:space-between;text-decoration:none;padding:0 12px;border-radius:9px}
+a:hover,a[aria-current]{background:var(--paper-2)}
+a[aria-current]:after{content:'✓'}
+@media(max-width:380px){summary{width:93px;font-size:12px;padding:0 4px}}
+</style>
+<script>
+ document.addEventListener('click',e=>document.querySelectorAll<HTMLDetailsElement>('details.languages[open]').forEach(el=>{if(!el.contains(e.target as Node))el.open=false}));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll<HTMLDetailsElement>('details.languages[open]').forEach(el=>{el.open=false;el.querySelector('summary')?.focus()})});
+</script>
